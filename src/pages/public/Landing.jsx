@@ -20,7 +20,7 @@ export default function Landing() {
         <div aria-hidden="true" className="relative mx-auto h-[250px] w-full max-w-[380px]">
           <div className="absolute inset-x-8 top-1 h-[120px] -rotate-6 rounded-[20px] bg-brand-200 px-5 py-3.5"><span className="flex items-center gap-2 font-bold"><span className="tag-ring text-brand-600" />Villa 2</span></div>
           <div className="absolute inset-x-4 top-11 h-[120px] rotate-3 rounded-[20px] bg-brand-300 px-5 py-3.5"><span className="flex items-center justify-between font-bold"><span className="flex items-center gap-2"><span className="tag-ring" />Flat 4</span><span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-xs text-warn-fg">{t('status.pending')}</span></span></div>
-          <div className="absolute inset-x-0 top-[100px] flex h-[140px] flex-col justify-between rounded-[22px] bg-brand-600 px-5 py-4 text-white shadow-[0_10px_24px_rgba(36,30,38,0.18)]">
+          <div className="absolute inset-x-0 top-[100px] flex h-[140px] flex-col justify-between rounded-[22px] bg-brand-600 px-5 py-4 text-white shadow-[0_10px_24px_rgba(27,34,48,0.18)]">
             <span className="flex items-center justify-between font-bold"><span className="flex items-center gap-2"><span className="tag-ring" />Flat 12</span><span className="rounded-full bg-ok-bg px-2.5 py-0.5 text-xs text-ok-fg">{t('status.paid')}</span></span>
             <span className="text-3xl font-bold">BHD 300</span>
           </div>

@@ -1,12 +1,43 @@
-# Tenancy: front-end skeleton
+# Tenancy
 
-Rent tracking and maintenance requests for landlords and tenants in Bahrain for COSC 484/484L Web Engineering Course, Fall 2026 
+Rent tracking and maintenance requests for landlords and tenants in Bahrain.
+COSC 484/484L Web Engineering, Fall 2026.
 
-**Team:** Rayana Juman & Shahd Alharbi
+**Team:** Rayana Juman (A01372) · Shahd Alharbi (A00353)
+
+## Status (final milestone, in progress)
+
+| Part | Owner | State |
+|---|---|---|
+| API setup, accounts, login, email verification, password reset, profile (FR-01 to FR-06) | Rayana | Working, tested |
+| Properties, leases, invites, home screens (FR-07 to FR-11) | Rayana | Working, tested |
+| Rent months, proof upload and review, receipts (FR-12 to FR-16) | Shahd | Screens only (sample data) |
+| Maintenance requests, notifications (FR-17 to FR-20) | Shahd | Screens only (sample data) |
+| MongoDB Atlas, deployment | Rayana | Next |
+
+## Run the live version (front end + API)
+
+Needs Node.js 20 or newer. Use two terminals.
+
+```bash
+# Terminal 1: the API with sample accounts and in-memory data (no database needed)
+cd server
+npm install
+npm run demo          # http://localhost:4000, prints emails (verify / invite / reset links) here
+
+# Terminal 2: the website, connected to that API
+npm install
+npm run dev:live      # http://localhost:5173
+```
+
+Sample accounts (password `tenancy123`): `khalid@demo.bh` (landlord), `sara@demo.bh` (tenant), `mona@demo.bh` (has an invite).
+In-memory data resets when the API stops. With MongoDB, copy `server/.env.example` to `server/.env`, fill it in and run `npm start` instead.
+
+API tests: `cd server && npm test`. End-to-end test of the live version: `npm run test:live` (both servers running).
 
 ## What's here
 
-The main pages from the Figma prototype, built in React with sample data (no backend yet):
+The main pages from the Figma prototype, built in React. `npm run dev` runs them on sample data; `npm run dev:live` runs them against the API:
 
 | Area | Pages |
 |---|---|
@@ -15,7 +46,7 @@ The main pages from the Figma prototype, built in React with sample data (no bac
 | Tenant mode | Dashboard, Accept invite, My lease with tabs: Overview, Pay rent, Proof submitted, History, Receipts, Requests, New request, Request status |
 | Shared | Settings, Profile, Notifications, 404 |
 
-One account can be both landlord and tenant, where the Landlord / Tenant switch changes mode.
+One account can be both landlord and tenant; the Landlord | Tenant switch changes mode.
 Every page works in English and Arabic (right to left).
 
 ## Stack

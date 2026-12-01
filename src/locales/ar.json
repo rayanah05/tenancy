@@ -42,7 +42,12 @@
     "addPhoto": "أضف صورة",
     "photoTypes": "JPG أو PNG بحجم أقصى 5 ميغابايت",
     "chosen": "تم اختيار: {{name}}",
-    "demoNote": "هذا نموذج أولي للواجهة. البيانات تجريبية ولا يتم حفظ أي شيء."
+    "demoNote": "هذا نموذج أولي للواجهة. البيانات تجريبية ولا يتم حفظ أي شيء.",
+    "loading": "جارٍ التحميل…",
+    "wait": "يرجى الانتظار…",
+    "loadError": "تعذر تحميل هذه الصفحة. حاول مرة أخرى.",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور"
   },
   "status": {
     "paid": "مدفوع",
@@ -58,7 +63,9 @@
     "active": "ساري",
     "ended": "منتهي",
     "inviteSent": "تم إرسال الدعوة",
-    "proofUploaded": "تم رفع الإثبات"
+    "proofUploaded": "تم رفع الإثبات",
+    "vacant": "شاغر",
+    "declined": "مرفوض"
   },
   "landing": {
     "title": "تابع الإيجار والصيانة في مكان واحد",
@@ -108,7 +115,12 @@
     "errSummary_two": "يرجى تصحيح خطأين أدناه.",
     "errSummary_few": "يرجى تصحيح {{count}} أخطاء أدناه.",
     "errSummary_many": "يرجى تصحيح {{count}} خطأً أدناه.",
-    "errSummary_other": "يرجى تصحيح {{count}} خطأ أدناه."
+    "errSummary_other": "يرجى تصحيح {{count}} خطأ أدناه.",
+    "errTaken": "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلاً من ذلك.",
+    "verifying": "جارٍ التحقق من الرابط…",
+    "passwordChanged": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+    "newPasswordTitle": "اختر كلمة مرور جديدة",
+    "saveNewPassword": "حفظ كلمة المرور"
   },
   "welcome": {
     "title": "ماذا تريد أن تفعل؟",
@@ -147,7 +159,24 @@
     "photo": "صورة",
     "saveProperty": "حفظ العقار",
     "errPropName": "أدخل اسماً للعقار.",
-    "errAddress": "أدخل العنوان."
+    "errAddress": "أدخل العنوان.",
+    "activeLeasesValue_zero": "لا توجد عقود نشطة",
+    "activeLeasesValue_one": "عقد نشط واحد",
+    "activeLeasesValue_two": "عقدان نشطان",
+    "activeLeasesValue_few": "{{count}} عقود نشطة",
+    "activeLeasesValue_many": "{{count}} عقدًا نشطًا",
+    "activeLeasesValue_other": "{{count}} عقد نشط",
+    "propertiesValue_zero": "لا توجد عقارات",
+    "propertiesValue_one": "في عقار واحد",
+    "propertiesValue_two": "في عقارين",
+    "propertiesValue_few": "في {{count}} عقارات",
+    "propertiesValue_many": "في {{count}} عقارًا",
+    "propertiesValue_other": "في {{count}} عقار",
+    "allGood": "لا شيء يحتاج انتباهك.",
+    "vacantHint": "لا يوجد مستأجر بعد. أرسل دعوة.",
+    "waitingFor": "بانتظار موافقة {{email}}",
+    "pendingInvites": "دعوات بالانتظار",
+    "vacantCount": "شاغر"
   },
   "property": {
     "tabs": "أقسام العقار",
@@ -174,7 +203,8 @@
     "allLeases": "كل العقود",
     "errDates": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
     "errRent": "أدخل الإيجار الشهري.",
-    "errDueDay": "أدخل يوماً بين 1 و28."
+    "errDueDay": "أدخل يوماً بين 1 و28.",
+    "noLeases": "لا توجد عقود بعد. أرسل دعوة لإضافة المستأجر."
   },
   "rent": {
     "toReview": "بانتظار مراجعتك",
@@ -258,7 +288,12 @@
     "onTime": "مدفوع في الموعد",
     "onTimeValue": "{{n}} من {{total}} أشهر",
     "nextRentLabel": "الإيجار القادم",
-    "history": "السجل"
+    "history": "السجل",
+    "noInviteText": "افتح الرابط في رسالة الدعوة من المالك، أو راجع الدعوات في الصفحة الرئيسية.",
+    "noLeaseTitle": "لا يوجد عقد بعد",
+    "noLeaseText": "عندما يدعوك المالك تظهر الدعوة هنا.",
+    "invites": "الدعوات",
+    "inviteFrom": "من {{name}}"
   },
   "settings": {
     "title": "الإعدادات",

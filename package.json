@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:a11y": "node tests/audit.cjs tests/axe-results.json",
-    "test:flows": "node tests/flows.cjs"
+    "test:flows": "node tests/flows.cjs",
+    "dev:live": "vite --mode live",
+    "test:live": "node tests/api-flows.cjs http://localhost:5173"
   },
   "dependencies": {
     "i18next": "^23.16.8",
@@ -34,5 +36,5 @@
     "tailwindcss": "^3.4.19",
     "vite": "^5.4.10"
   },
-  "description": "Tenancy \u2013 rent tracking and maintenance requests for landlords and tenants (COSC 484 front-end skeleton)"
+  "description": "Tenancy – rent tracking and maintenance requests for landlords and tenants (COSC 484 front-end skeleton)"
 }

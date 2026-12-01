@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../context/AppContext'
 import { Icon, LogoMark } from './ui'
@@ -106,7 +106,7 @@ export function AppLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { mode, setMode } = useApp()
+  const { mode, setMode, user, session } = useApp()
   useEffect(() => {
     if (pathname.startsWith('/landlord')) setMode('landlord')
     else if (pathname.startsWith('/tenant')) setMode('tenant')
@@ -118,6 +118,9 @@ export function AppLayout() {
     if (first.current) { first.current = false; return }
     document.getElementById('main')?.focus({ preventScroll: true }); window.scrollTo(0, 0)
   }, [pathname])
+  // Private pages need a session; send visitors to log in and bring them back afterwards
+  if (session === 'loading') return <p role="status" className="p-8 text-center text-ink-muted">{t('common.loading')}</p>
+  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(pathname + window.location.search)}`} replace />
   const items = NAV[mode]
   const isTop = TOP.includes(pathname)
   const home = mode === 'landlord' ? '/landlord' : '/tenant'

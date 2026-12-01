@@ -9,7 +9,7 @@ export default function Welcome() {
       <Link to={to} className={`flex h-full min-h-[220px] flex-col gap-3 rounded-[22px] p-5 ${dark ? 'bg-brand-600 text-white hover:bg-brand-700' : 'bg-brand-200 text-ink hover:bg-brand-100'}`}>
         <span aria-hidden="true" className={`tag-ring h-4 w-4 border-[3px] ${dark ? '' : 'text-brand-600'}`} />
         <span className="text-[22px] font-bold">{title}</span>
-        <span className={`text-sm leading-relaxed ${dark ? 'text-brand-100' : 'text-[#3E3342]'}`}>{text}</span>
+        <span className={`text-sm leading-relaxed ${dark ? 'text-brand-100' : 'text-[#2E3A4F]'}`}>{text}</span>
         <span className={`mt-auto self-start rounded-xl px-4 py-2.5 text-sm font-bold ${dark ? 'bg-white text-brand-700' : 'bg-brand-600 text-white'}`}>{label}</span>
       </Link>
     </li>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -22,6 +22,8 @@ const PATHS = {
   globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
   user: 'M20 21a8 8 0 1 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+  eyeOff: 'M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18',
 }
 export function Icon({ name, className = 'h-5 w-5', flip = false }) {
   return (
@@ -48,9 +50,12 @@ export function ButtonLink({ variant = 'primary', className = '', full, ...props
 }
 
 /* ---------- Form fields ---------- */
-export function Field({ label, hint, error, invalid, required, as = 'input', children, className = '', ...props }) {
+export function Field({ label, hint, error, invalid, required, as = 'input', children, className = '', type, ...props }) {
   const id = useId()
   const { t } = useTranslation()
+  // Password fields get a show / hide button (an eye) so people can check what they typed
+  const [shown, setShown] = useState(false)
+  const isPassword = type === 'password'
   const describedBy = [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined
   const Comp = as
   const cls = `mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-ink placeholder:text-ink-muted ${error || invalid ? 'border-bad-fg ring-1 ring-bad-fg' : 'border-ink-field'} ${as === 'textarea' ? 'min-h-[96px]' : 'min-h-[48px]'}`
@@ -60,7 +65,18 @@ export function Field({ label, hint, error, invalid, required, as = 'input', chi
         {label}{!required && <span className="font-normal text-ink-muted"> ({t('common.optional')})</span>}
       </label>
       {hint && <p id={`${id}-hint`} className="mt-0.5 text-xs text-ink-muted">{hint}</p>}
-      <Comp id={id} className={cls} aria-invalid={error || invalid ? 'true' : undefined} aria-describedby={describedBy} required={required} {...props}>{children}</Comp>
+      {isPassword ? (
+        <div className="relative">
+          <Comp id={id} type={shown ? 'text' : 'password'} className={`${cls} pe-12`} aria-invalid={error || invalid ? 'true' : undefined} aria-describedby={describedBy} required={required} {...props} />
+          <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-controls={id}
+            aria-label={shown ? t('common.hidePassword') : t('common.showPassword')}
+            className="absolute inset-y-0 end-1 mt-1.5 grid w-11 place-items-center rounded-lg text-ink-muted hover:text-ink">
+            <Icon name={shown ? 'eyeOff' : 'eye'} />
+          </button>
+        </div>
+      ) : (
+        <Comp id={id} type={type} className={cls} aria-invalid={error || invalid ? 'true' : undefined} aria-describedby={describedBy} required={required} {...props}>{children}</Comp>
+      )}
       {error && <FieldError id={`${id}-err`}>{error}</FieldError>}
     </div>
   )
@@ -94,11 +110,19 @@ const badge = {
   late: 'bg-bad-bg text-bad-fg', rejected: 'bg-bad-bg text-bad-fg',
   due: 'bg-brand-50 text-brand-700', new: 'bg-brand-50 text-brand-700', inviteSent: 'bg-brand-50 text-brand-700', inProgress: 'bg-brand-50 text-brand-700', submitted: 'bg-brand-50 text-brand-700',
   pending: 'bg-warn-bg text-warn-fg', proofUploaded: 'bg-warn-bg text-warn-fg',
-  ended: 'bg-ink-soft text-ink-muted',
+  ended: 'bg-ink-soft text-ink-muted', vacant: 'bg-ink-soft text-ink-muted', declined: 'bg-ink-soft text-ink-muted',
 }
 export function StatusBadge({ status }) {
   const { t } = useTranslation()
   return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge[status] || 'bg-ink-soft text-ink'}`}>{t(`status.${status}`)}</span>
+}
+
+// Shown while a screen loads its data, or when loading failed
+export function LoadState({ loading, error }) {
+  const { t } = useTranslation()
+  if (error) return <Alert>{error.message || t('common.loadError')}</Alert>
+  if (loading) return <p role="status" className="py-8 text-center text-sm text-ink-muted">{t('common.loading')}</p>
+  return null
 }
 
 export function Alert({ tone = 'error', title, children }) {
@@ -210,7 +234,7 @@ export function Dialog({ open, onClose, title, children }) {
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#241E26]/45 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B2230]/45 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="w-full max-w-md rounded-t-[26px] bg-white p-5 shadow-xl sm:rounded-[26px]">
         <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
         <div className="mt-3">{children}</div>
@@ -244,9 +268,9 @@ export function Steps({ steps, current, label }) {
 export function LogoMark({ className = 'h-8 w-8', tile = true }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>
-      {tile && <rect width="64" height="64" rx="16" fill="#5E4B63" />}
-      <g transform={tile ? 'translate(8 8) scale(.75)' : undefined} fill={tile ? '#fff' : '#5E4B63'} stroke="none">
-        <circle cx="32" cy="12" r="7" fill="none" stroke={tile ? '#fff' : '#5E4B63'} strokeWidth="4" />
+      {tile && <rect width="64" height="64" rx="16" fill="#2C4F9E" />}
+      <g transform={tile ? 'translate(8 8) scale(.75)' : undefined} fill={tile ? '#fff' : '#2C4F9E'} stroke="none">
+        <circle cx="32" cy="12" r="7" fill="none" stroke={tile ? '#fff' : '#2C4F9E'} strokeWidth="4" />
         <rect x="12" y="18" width="24" height="40" rx="9" opacity=".55" transform="rotate(-12 24 20)" />
         <rect x="28" y="18" width="24" height="40" rx="9" transform="rotate(12 40 20)" />
       </g>
@@ -269,7 +293,7 @@ export function KeyTag({ title, sub, badge, children, as: H = 'h1' }) {
   )
 }
 
-// Month strip: paid months as green chips, the current one in plum
+// Month strip: paid months as green chips, the current one in blue
 export function MonthStrip({ items, label }) {
   return (
     <ul aria-label={label} className="flex flex-wrap gap-2">

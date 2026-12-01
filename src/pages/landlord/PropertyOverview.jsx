@@ -20,14 +20,17 @@ export default function PropertyOverview() {
       <div className="space-y-4">
         <Card>
           <dl className="divide-y divide-ink-line text-sm">
-            {[[t('property.tenant'), p.tenant || t('landlord.noTenant')], [t('property.monthlyRent'), t('common.bhd', { amount: p.rent })],
-              [t('property.rentDue'), t('property.dueDay', { day: p.dueDay })], [t('property.leasePeriod'), `${fmt(p.start)} – ${fmt(p.end)}`]].map(([k, v]) => (
+            {(p.rent == null ? [[t('property.tenant'), t('landlord.noTenant')], [t('landlord.address'), p.address || p.area]]
+              : [[t('property.tenant'), p.tenant || p.tenantEmail], [t('property.monthlyRent'), t('common.bhd', { amount: p.rent })],
+                [t('property.rentDue'), t('property.dueDay', { day: p.dueDay })], [t('property.leasePeriod'), `${fmt(p.start)} – ${fmt(p.end)}`]]).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>
         </Card>
         <List>
-          <ListRow to={`${base}/rent`} icon="receipt" title={t('property.thisMonth')} trailing={<StatusBadge status={p.status === 'inviteSent' ? 'pending' : p.status} />} />
+          {p.rent == null
+            ? <ListRow to={`${base}/leases`} icon="key" title={t('property.newLease')} trailing={<StatusBadge status="vacant" />} />
+            : <ListRow to={`${base}/rent`} icon="receipt" title={t('property.thisMonth')} trailing={<StatusBadge status={p.status === 'inviteSent' ? 'pending' : p.status} />} />}
           <ListRow to={`${base}/requests`} icon="wrench" title={t('landlord.openRequests')} trailing={<span className="text-sm font-semibold">{p.openRequests}</span>} />
         </List>
       </div>

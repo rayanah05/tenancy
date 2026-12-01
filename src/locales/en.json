@@ -42,7 +42,12 @@
     "addPhoto": "Add a photo",
     "photoTypes": "JPG or PNG, up to 5 MB",
     "chosen": "Selected: {{name}}",
-    "demoNote": "This is a front-end prototype. Data is sample data and nothing is saved."
+    "demoNote": "This is a front-end prototype. Data is sample data and nothing is saved.",
+    "loading": "Loading…",
+    "wait": "Please wait…",
+    "loadError": "Could not load this page. Try again.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "status": {
     "paid": "Paid",
@@ -58,7 +63,9 @@
     "active": "Active",
     "ended": "Ended",
     "inviteSent": "Invite sent",
-    "proofUploaded": "Proof uploaded"
+    "proofUploaded": "Proof uploaded",
+    "vacant": "Vacant",
+    "declined": "Declined"
   },
   "landing": {
     "title": "Track rent and repairs in one place",
@@ -104,7 +111,12 @@
     "backToLogin": "Back to log in",
     "resetSent": "If an account exists for that email, a reset link is on its way.",
     "errSummary_one": "Please fix 1 problem below.",
-    "errSummary_other": "Please fix {{count}} problems below."
+    "errSummary_other": "Please fix {{count}} problems below.",
+    "errTaken": "An account with this email already exists. Log in instead.",
+    "verifying": "Checking your link…",
+    "passwordChanged": "Password changed. Log in with your new password.",
+    "newPasswordTitle": "Choose a new password",
+    "saveNewPassword": "Save new password"
   },
   "welcome": {
     "title": "What would you like to do?",
@@ -143,7 +155,16 @@
     "photo": "Photo",
     "saveProperty": "Save property",
     "errPropName": "Enter a name for the property.",
-    "errAddress": "Enter the address."
+    "errAddress": "Enter the address.",
+    "activeLeasesValue_one": "{{count}} active lease",
+    "activeLeasesValue_other": "{{count}} active leases",
+    "propertiesValue_one": "across {{count}} property",
+    "propertiesValue_other": "across {{count}} properties",
+    "allGood": "Nothing needs your attention.",
+    "vacantHint": "No tenant yet. Send an invite.",
+    "waitingFor": "Waiting for {{email}} to accept",
+    "pendingInvites": "Invites waiting",
+    "vacantCount": "Vacant"
   },
   "property": {
     "tabs": "Property sections",
@@ -170,7 +191,8 @@
     "allLeases": "All leases",
     "errDates": "End date must be after the start date.",
     "errRent": "Enter the monthly rent.",
-    "errDueDay": "Enter a day between 1 and 28."
+    "errDueDay": "Enter a day between 1 and 28.",
+    "noLeases": "No leases yet. Send an invite to add your tenant."
   },
   "rent": {
     "toReview": "Waiting for your review",
@@ -254,7 +276,12 @@
     "onTime": "Paid on time",
     "onTimeValue": "{{n}} of {{total}} months",
     "nextRentLabel": "Next rent due",
-    "history": "History"
+    "history": "History",
+    "noInviteText": "Open the link in the invite email from your landlord, or check your home screen for invites.",
+    "noLeaseTitle": "No lease yet",
+    "noLeaseText": "When your landlord invites you, the invite appears here.",
+    "invites": "Invites",
+    "inviteFrom": "From {{name}}"
   },
   "settings": {
     "title": "Settings",
