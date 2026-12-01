@@ -14,7 +14,7 @@ const check = (name, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  $
   await p.getByRole('button', { name: 'Create account' }).click()
   check('Register: empty form shows error summary', await p.getByRole('alert').filter({ hasText: '3 problem' }).isVisible())
   check('Register: fields marked invalid', (await p.locator('[aria-invalid="true"]').count()) === 3)
-  await p.getByLabel('Full name').fill('Sara Ahmed'); await p.getByLabel('Email').fill('sara@email.com'); await p.getByLabel('Password').fill('tenancy1234')
+  await p.getByLabel('Full name').fill('Sara Ahmed'); await p.getByLabel('Email').fill('sara@email.com'); await p.getByLabel('Password', { exact: true }).fill('tenancy1234')
   await p.getByRole('button', { name: 'Create account' }).click()
   check('Register → Verify email shows the address', await p.getByText('sara@email.com').isVisible())
   await p.getByRole('button', { name: 'Resend link' }).click()
@@ -29,11 +29,11 @@ const check = (name, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  $
   check('Add property → property page + toast', p.url().includes('/landlord/properties/flat-12') && await p.getByRole('status').filter({ hasText: 'Flat 20' }).isVisible())
 
   // 2. Log in error and success
-  await p.goto(B + '/login'); await p.getByLabel('Email').fill('khalid@email.com'); await p.getByLabel('Password').fill('wrongpass')
+  await p.goto(B + '/login'); await p.getByLabel('Email').fill('khalid@email.com'); await p.getByLabel('Password', { exact: true }).fill('wrongpass')
   await p.getByRole('button', { name: 'Log in' }).click()
   check('Log in: wrong password shows error alert', await p.getByRole('alert').filter({ hasText: 'Wrong email or password' }).isVisible())
-  check('Log in: password field flagged', (await p.getByLabel('Password').getAttribute('aria-invalid')) === 'true')
-  await p.getByLabel('Password').fill('tenancy123'); await p.getByRole('button', { name: 'Log in' }).click()
+  check('Log in: password field flagged', (await p.getByLabel('Password', { exact: true }).getAttribute('aria-invalid')) === 'true')
+  await p.getByLabel('Password', { exact: true }).fill('tenancy123'); await p.getByRole('button', { name: 'Log in' }).click()
   check('Log in → landlord dashboard', p.url().endsWith('/landlord'))
 
   // 3. Landlord: dashboard → rent → reject dialog
