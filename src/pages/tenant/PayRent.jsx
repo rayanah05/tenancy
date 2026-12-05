@@ -28,7 +28,7 @@ export default function PayRent() {
           <span aria-hidden="true" className="tag-ring absolute start-4 top-4 h-3.5 w-3.5 text-ink-line" />
           <h2 id="amount" className="text-sm font-medium text-ink-muted">{t('tenant.payFor', { month: l.nextMonth })}</h2>
           <p className="text-[40px] font-bold leading-tight">{t('common.bhd', { amount: l.rent })}</p>
-          <p className="rounded-full bg-brand-50 px-3 py-0.5 text-sm font-semibold text-brand-700">{t('tenant.dueDate')} · <bdi>{l.nextDue}</bdi></p>
+          <p className="rounded-full bg-brand-50 px-3 py-0.5 text-sm font-semibold text-brand-700">{t('tenant.dueDate')}: <bdi>{l.nextDue}</bdi></p>
         </section>
         <Alert tone="info">{t('tenant.howToPay')}</Alert>
       </div>

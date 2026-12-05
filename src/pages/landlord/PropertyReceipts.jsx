@@ -10,7 +10,7 @@ export function ReceiptList({ allLabel }) {
       <div className="lg:col-span-3">
         <List label={t('receipts.title')}>
           {receipts.map((r) => (
-            <ListRow key={r.no} icon="receipt" title={t('receipts.receipt', { no: r.no })} subtitle={`${r.month} · ${t('common.bhd', { amount: r.amount })}`}
+            <ListRow key={r.no} icon="receipt" title={t('receipts.receipt', { no: r.no })} subtitle={`${r.month}${t('common.sep')}${t('common.bhd', { amount: r.amount })}`}
               trailing={<Button variant="ghost" className="!min-h-[36px] px-2" aria-label={`${t('common.downloadPdf')}: ${t('receipts.receipt', { no: r.no })}`}><Icon name="download" className="h-4 w-4" /><span className="hidden sm:inline">PDF</span></Button>} />
           ))}
         </List>

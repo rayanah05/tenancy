@@ -37,7 +37,7 @@ export default function PropertyRent() {
               <dt className="text-ink-muted">{t('rent.uploaded')}</dt><dd className="text-end font-medium">{pending.uploaded}</dd>
             </dl>
             <div role="img" aria-label={t('rent.proof')} className="grid h-40 place-items-center rounded-xl border border-dashed border-ink-line bg-ink-soft text-ink-muted">
-              <span className="flex items-center gap-2 text-sm"><Icon name="receipt" />{t('rent.proof')} · transfer-nov.png</span>
+              <span className="flex items-center gap-2 text-sm"><Icon name="receipt" />{t('rent.proof')}: transfer-nov.png</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Button variant="secondary" onClick={() => { setReason(''); setError(''); setOpen(true) }}>{t('common.reject')}</Button>

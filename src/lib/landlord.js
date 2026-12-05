@@ -29,13 +29,19 @@ export async function listLeases(propertyId) {
   return (await api(`/api/properties/${propertyId}/leases`)).leases
 }
 
+// Sends the lease, the signed contract and (if chosen) the contract PDF in one form
 export async function createLease(propertyId, form) {
   if (!apiEnabled) return null
-  return (await api(`/api/properties/${propertyId}/leases`, {
-    method: 'POST',
-    body: { tenantEmail: form.email, start: form.start, end: form.end, rent: Number(form.rent), dueDay: Number(form.due) },
-  })).lease
+  const fd = new FormData()
+  const fields = { tenantEmail: form.email, tenantPhone: form.phone, start: form.start, end: form.end, rent: form.rent, dueDay: form.due,
+    contractKind: form.kind, terms: form.kind === 'standard' ? form.terms : '', signMethod: form.signMethod, signature: form.signature, agree: String(form.agree) }
+  for (const [k, v] of Object.entries(fields)) fd.append(k, v ?? '')
+  if (form.kind === 'upload' && form.file) fd.append('contractFile', form.file)
+  return api(`/api/properties/${propertyId}/leases`, { method: 'POST', body: fd })
 }
+
+export const withdrawInvite = (leaseId) => api(`/api/leases/${leaseId}/withdraw`, { method: 'POST' })
+export const resendInvite = (leaseId) => api(`/api/leases/${leaseId}/invite`, { method: 'POST' })
 
 export async function landlordSummary() {
   if (!apiEnabled) return null

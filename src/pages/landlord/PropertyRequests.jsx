@@ -16,7 +16,7 @@ export default function PropertyRequests() {
         options={[{ value: 'all', label: t('common.all') }, { value: 'open', label: t('common.open') }, { value: 'fixed', label: t('status.fixed') }]} />
       <p className="muted mt-3">{t('requests.statusHelp')}</p>
       <div className="mt-4"><List label={t('requests.title')}>
-        {list.map((r) => <ListRow key={r.id} to={`${base}/requests/${r.id}`} icon="wrench" title={r.title} subtitle={`${r.by} · ${r.date}`} trailing={<StatusBadge status={r.status} />} />)}
+        {list.map((r) => <ListRow key={r.id} to={`${base}/requests/${r.id}`} icon="wrench" title={r.title} subtitle={`${r.by}${t('common.sep')}${r.date}`} trailing={<StatusBadge status={r.status} />} />)}
       </List></div>
     </>
   )

@@ -23,6 +23,21 @@ const PATHS = {
   user: 'M20 21a8 8 0 1 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
   eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+  file: 'M6 3h9l4 4v14H6zM14 3v5h5',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01',
+  bank: 'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
+  mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  whatsapp: 'M5 19l1.5-4A8 8 0 1 1 9 18.5zM9 9c0 3 3 6 6 6',
+  cash: 'M3 6h18v12H3zM3 10h18M7 14h4',
+  tag: 'M3 12V4h8l10 10-8 8z',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7',
+  cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+  pen: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
   eyeOff: 'M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18',
 }
 export function Icon({ name, className = 'h-5 w-5', flip = false }) {
@@ -35,7 +50,7 @@ export function Icon({ name, className = 'h-5 w-5', flip = false }) {
 }
 
 /* ---------- Buttons ---------- */
-const base = 'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+const base = 'press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-[background-color,transform,box-shadow] duration-200 disabled:cursor-not-allowed disabled:opacity-50'
 const variants = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700',
   secondary: 'border border-ink-field bg-white text-ink hover:bg-ink-soft',
@@ -110,25 +125,29 @@ const badge = {
   late: 'bg-bad-bg text-bad-fg', rejected: 'bg-bad-bg text-bad-fg',
   due: 'bg-brand-50 text-brand-700', new: 'bg-brand-50 text-brand-700', inviteSent: 'bg-brand-50 text-brand-700', inProgress: 'bg-brand-50 text-brand-700', submitted: 'bg-brand-50 text-brand-700',
   pending: 'bg-warn-bg text-warn-fg', proofUploaded: 'bg-warn-bg text-warn-fg',
-  ended: 'bg-ink-soft text-ink-muted', vacant: 'bg-ink-soft text-ink-muted', declined: 'bg-ink-soft text-ink-muted',
+  ended: 'bg-ink-soft text-ink-muted', vacant: 'bg-ink-soft text-ink-muted', declined: 'bg-ink-soft text-ink-muted', withdrawn: 'bg-ink-soft text-ink-muted',
 }
 export function StatusBadge({ status }) {
   const { t } = useTranslation()
-  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge[status] || 'bg-ink-soft text-ink'}`}>{t(`status.${status}`)}</span>
+  return <span className={`badge-pop inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge[status] || 'bg-ink-soft text-ink'}`}>{t(`status.${status}`)}</span>
 }
 
 // Shown while a screen loads its data, or when loading failed
 export function LoadState({ loading, error }) {
   const { t } = useTranslation()
   if (error) return <Alert>{error.message || t('common.loadError')}</Alert>
-  if (loading) return <p role="status" className="py-8 text-center text-sm text-ink-muted">{t('common.loading')}</p>
+  if (loading) return (
+    <p role="status" className="flex items-center justify-center gap-3 py-10 text-ink-muted">
+      <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />{t('common.loading')}
+    </p>
+  )
   return null
 }
 
 export function Alert({ tone = 'error', title, children }) {
   const tones = { error: 'bg-bad-bg text-[#6E2C23]', success: 'bg-ok-bg text-[#1F3D2A]', info: 'bg-brand-50 text-brand-800' }
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-3 rounded-xl p-3 text-sm ${tones[tone]}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`alert-in flex gap-3 rounded-xl p-3 text-sm ${tones[tone]}`}>
       <Icon name={tone === 'success' ? 'check' : 'alert'} className="mt-0.5 h-5 w-5 shrink-0" />
       <div>{title && <p className="font-semibold">{title}</p>}{children && <div className={title ? 'mt-0.5' : ''}>{children}</div>}</div>
     </div>
@@ -136,12 +155,48 @@ export function Alert({ tone = 'error', title, children }) {
 }
 
 /* ---------- Layout pieces ---------- */
+// The user's photo, or their initials on a blue circle when there is no photo
+export function Avatar({ user, size = 40, className = '' }) {
+  const style = { width: size, height: size, fontSize: Math.round(size * 0.36) }
+  return user.avatar
+    ? <img src={user.avatar} alt="" style={style} className={`shrink-0 rounded-full object-cover ${className}`} />
+    : <span aria-hidden="true" style={style} className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 font-bold text-white ${className}`}>{user.initials}</span>
+}
+
+// Big, warm greeting at the top of each dashboard: "Good evening, Khalid" with the name in brand blue
+export function Greeting({ name, children }) {
+  const { t } = useTranslation()
+  const h = new Date().getHours()
+  const part = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'
+  return (
+    <div className="mb-6">
+      <h1 className="text-[30px] font-bold leading-tight tracking-tight sm:text-[36px]">
+        {t(`greet.${part}`)}{t('greet.comma')}<span className="bg-gradient-to-r from-brand-600 to-brand-500 bg-clip-text text-transparent">{name}</span>
+      </h1>
+      {children && <div className="mt-1.5 text-[17px] text-ink-muted">{children}</div>}
+    </div>
+  )
+}
+
+// A friendly yes/no question in the app's own style (instead of the browser's pop-up)
+export function ConfirmDialog({ open, title, text, confirmLabel, cancelLabel, danger, onConfirm, onClose }) {
+  return (
+    <Dialog open={open} onClose={onClose} title={title}>
+      {text && <p className="muted">{text}</p>}
+      <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button type="button" variant="secondary" onClick={onClose}>{cancelLabel}</Button>
+        <Button type="button" variant={danger ? 'danger' : 'primary'} onClick={() => { onClose(); onConfirm() }}>{confirmLabel}</Button>
+      </div>
+    </Dialog>
+  )
+}
+
 export function Card({ className = '', children, ...props }) { return <section className={`card ${className}`} {...props}>{children}</section> }
 
 export function Stat({ label, value, to }) {
   const inner = (<><p className="text-sm text-ink-muted">{label}</p><p className="mt-1 text-2xl font-semibold">{value}</p></>)
   return to
-    ? <Link to={to} className="card block hover:border-brand-600">{inner}</Link>
+    ? <Link to={to} className="card lift block hover:border-brand-600">{inner}</Link>
     : <div className="card">{inner}</div>
 }
 
@@ -154,11 +209,11 @@ export function ListRow({ to, icon = 'building', title, subtitle, trailing }) {
         {subtitle && <span dir="auto" className="block truncate text-start text-sm text-ink-muted">{subtitle}</span>}
       </span>
       {trailing}
-      {to && <Icon name="chevron" flip className="h-4 w-4 shrink-0 text-ink-muted" />}
+      {to && <span className="nudge"><Icon name="chevron" flip className="h-4 w-4 shrink-0 text-ink-muted" /></span>}
     </>
   )
   const cls = 'flex min-h-[64px] items-center gap-3 rounded-2xl border border-ink-line bg-white px-3.5 py-2.5'
-  return <li>{to ? <Link to={to} className={`${cls} hover:border-brand-600`}>{body}</Link> : <div className={cls}>{body}</div>}</li>
+  return <li className="rise">{to ? <Link to={to} className={`${cls} lift group hover:border-brand-600`}>{body}</Link> : <div className={cls}>{body}</div>}</li>
 }
 export const List = ({ children, label }) => <ul className="space-y-2" aria-label={label}>{children}</ul>
 
@@ -194,7 +249,7 @@ export function FilterChips({ options, value, onChange, label }) {
 export function EmptyState({ icon = 'building', title, text, action }) {
   return (
     <div className="card flex flex-col items-center gap-3 py-10 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-700"><Icon name={icon} className="h-7 w-7" /></span>
+      <span className="float grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-700"><Icon name={icon} className="h-7 w-7" /></span>
       <h2 className="h-section">{title}</h2>
       <p className="muted max-w-sm">{text}</p>
       {action}
@@ -234,8 +289,8 @@ export function Dialog({ open, onClose, title, children }) {
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B2230]/45 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="w-full max-w-md rounded-t-[26px] bg-white p-5 shadow-xl sm:rounded-[26px]">
+    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-[#1B2230]/45 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="dialog-in w-full max-w-md rounded-t-[26px] bg-white p-5 shadow-xl sm:rounded-[26px]">
         <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
         <div className="mt-3">{children}</div>
       </div>
@@ -265,16 +320,28 @@ export function Steps({ steps, current, label }) {
 
 /* ---------- Key wallet pieces ---------- */
 // Logo: a landlord tag and a tenant tag on one ring (one shared record)
+// App icon: the house from the logo on a blue tile
 export function LogoMark({ className = 'h-8 w-8', tile = true }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>
       {tile && <rect width="64" height="64" rx="16" fill="#2C4F9E" />}
-      <g transform={tile ? 'translate(8 8) scale(.75)' : undefined} fill={tile ? '#fff' : '#2C4F9E'} stroke="none">
-        <circle cx="32" cy="12" r="7" fill="none" stroke={tile ? '#fff' : '#2C4F9E'} strokeWidth="4" />
-        <rect x="12" y="18" width="24" height="40" rx="9" opacity=".55" transform="rotate(-12 24 20)" />
-        <rect x="28" y="18" width="24" height="40" rx="9" transform="rotate(12 40 20)" />
-      </g>
+      <path d="M14 52V30L32 14l18 16v22z" fill={tile ? '#fff' : '#2C4F9E'} />
+      <rect x="27" y="36" width="10" height="16" rx="2" fill={tile ? '#2C4F9E' : '#fff'} />
     </svg>
+  )
+}
+
+// The name with a small house in place of the "a": Ten⌂ncy. Always written in English letters.
+export function Wordmark({ className = 'text-[22px]', light = false, hopKey }) {
+  return (
+    <span dir="ltr" className={`wordmark inline-flex items-baseline font-logo font-bold leading-none tracking-[-0.02em] ${light ? 'text-white' : 'text-ink'} ${className}`}>
+      <span className="sr-only">Tenancy</span>
+      <span aria-hidden="true" className="inline-flex items-baseline">Ten
+        <svg key={hopKey} viewBox="0 0 44 40" className={`house mx-[0.02em] h-[0.6em] w-[0.66em] ${hopKey ? 'house-hop' : ''}`} focusable="false">
+          <path d="M3 40V18L22 2l19 16v22z" fill={light ? '#fff' : '#2C4F9E'} />
+          <rect x="17" y="24" width="10" height="16" rx="2" fill={light ? '#2C4F9E' : '#fff'} />
+        </svg>ncy</span>
+    </span>
   )
 }
 
@@ -299,7 +366,7 @@ export function MonthStrip({ items, label }) {
     <ul aria-label={label} className="flex flex-wrap gap-2">
       {items.map((m) => (
         <li key={m.label} className={`shrink-0 rounded-xl px-3.5 py-2 text-sm font-semibold ${m.current ? 'bg-brand-600 text-white' : m.status === 'paid' ? 'bg-ok-bg text-ok-fg' : m.status === 'late' ? 'bg-bad-bg text-bad-fg' : 'bg-warn-bg text-warn-fg'}`}>
-          {m.label}{m.statusText && <span className="font-normal"> · {m.statusText}</span>}
+          {m.label}{m.statusText && <span className="font-normal">: {m.statusText}</span>}
         </li>
       ))}
     </ul>

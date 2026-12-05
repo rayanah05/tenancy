@@ -1,6 +1,7 @@
 import { useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Card, Icon, List, ListRow, StatusBadge } from '../../components/ui'
+import { ButtonLink, Card, Icon, List, ListRow, StatusBadge } from '../../components/ui'
+import { WhatsAppButton } from '../../components/Contract'
 
 export function PhotoPlaceholder({ label, className = 'h-48' }) {
   return (
@@ -15,8 +16,7 @@ export default function PropertyOverview() {
   const { t } = useTranslation()
   const { property: p, base } = useOutletContext()
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <PhotoPlaceholder label={`${p.name}, ${p.area}`} className="h-56 lg:h-full" />
+    <div className="max-w-2xl">
       <div className="space-y-4">
         <Card>
           <dl className="divide-y divide-ink-line text-sm">
@@ -26,6 +26,12 @@ export default function PropertyOverview() {
               <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>
+          {p.lease?.contract && (
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <ButtonLink to={`/contract/${p.lease.id}`} variant="secondary" full><Icon name="receipt" className="h-4 w-4" />{t('contract.view')}</ButtonLink>
+              <WhatsAppButton full phone={p.lease.tenantPhone} label={t('contract.waTenant')} text={t('contract.waHelloTenant', { property: p.name })} />
+            </div>
+          )}
         </Card>
         <List>
           {p.rent == null

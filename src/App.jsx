@@ -1,3 +1,4 @@
+import ContractPage from './pages/shared/ContractPage'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout, PublicLayout } from './components/Layout'
 import Landing from './pages/public/Landing'
@@ -6,6 +7,7 @@ import Register from './pages/public/Register'
 import VerifyEmail from './pages/public/VerifyEmail'
 import ForgotPassword from './pages/public/ForgotPassword'
 import Welcome from './pages/public/Welcome'
+import VerifyContract from './pages/public/VerifyContract'
 import LandlordDashboard from './pages/landlord/Dashboard'
 import Properties from './pages/landlord/Properties'
 import AddProperty from './pages/landlord/AddProperty'
@@ -28,6 +30,12 @@ import TenantRequests from './pages/tenant/Requests'
 import NewRequest from './pages/tenant/NewRequest'
 import RequestStatus from './pages/tenant/RequestStatus'
 import Settings from './pages/shared/Settings'
+import Help from './pages/shared/Help'
+import SettingsReminders from './pages/shared/settings/Reminders'
+import SettingsPreferences from './pages/shared/settings/Preferences'
+import SettingsPayment from './pages/shared/settings/Payment'
+import SettingsSecurity from './pages/shared/settings/Security'
+import SettingsAbout from './pages/shared/settings/About'
 import Profile from './pages/shared/Profile'
 import Notifications from './pages/shared/Notifications'
 import NotFound from './pages/shared/NotFound'
@@ -42,6 +50,7 @@ export default function App() {
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/verify/:leaseId/:hash" element={<VerifyContract />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route element={<AppLayout />}>
@@ -71,8 +80,15 @@ export default function App() {
           <Route path="requests/:reqId" element={<RequestStatus />} />
         </Route>
         {/* Shared by both modes */}
+        <Route path="/contract/:leaseId" element={<ContractPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/profile" element={<Profile />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/settings/reminders" element={<SettingsReminders />} />
+          <Route path="/settings/preferences" element={<SettingsPreferences />} />
+          <Route path="/settings/payment" element={<SettingsPayment />} />
+          <Route path="/settings/security" element={<SettingsSecurity />} />
+          <Route path="/settings/about" element={<SettingsAbout />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/home" element={<Navigate to="/landlord" replace />} />
       </Route>

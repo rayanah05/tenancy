@@ -12,7 +12,16 @@ export default {
         warn: { bg: '#F3EAD2', fg: '#6B5317' },
         bad: { bg: '#F3DEDA', fg: '#8A3B30' },
       },
+      // Slightly larger small text, so labels and hints stay easy to read
+      fontSize: {
+        xs: ['13px', '1.45'],
+        sm: ['15px', '1.5'],
+      },
       fontFamily: {
+        logo: ['Poppins', 'Noto Sans', 'sans-serif'],
+        script: ['Caveat', 'cursive'],
+        serif: ['"Noto Serif"', '"Noto Naskh Arabic"', 'serif'],
+        naskh: ['"Noto Naskh Arabic"', 'serif'],
         sans: ['"Noto Sans"', '"Noto Sans Arabic"', 'system-ui', 'sans-serif'],
       },
     },

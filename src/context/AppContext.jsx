@@ -7,7 +7,7 @@ import { adaptUser } from '../lib/adapt'
 // One account can be both, so the mode is just a view switch.
 const AppContext = createContext(null)
 
-const SAMPLE_USER = adaptUser({ name: 'Khalid Al-Mannai', email: 'khalid@email.com', phone: '+973 3300 0000' })
+const SAMPLE_USER = adaptUser({ name: 'Khalid Al-Mannai', email: 'khalid@email.com', phone: '+973 3300 0000', reminders: true, whatsappReminders: false, remindDays: 3, startMode: 'landlord', bankIban: '', bankName: '', avatar: '', lastLoginAt: new Date().toISOString(), lastLoginAgent: 'Chrome on Windows' })
 
 export function AppProvider({ children }) {
   const [mode, setMode] = useState('landlord')
@@ -15,6 +15,11 @@ export function AppProvider({ children }) {
   // 'loading' while we check for an existing session on first load
   const [session, setSession] = useState(apiEnabled ? 'loading' : 'ready')
   const [toast, setToast] = useState(null)
+  // Unread notifications (sample ids until the notifications module is connected).
+  // Opening one, or pressing its quick button, marks it read and the count goes down.
+  const [unreadIds, setUnreadIds] = useState(['n1', 'n2'])
+  const markRead = useCallback((id) => setUnreadIds((ids) => ids.filter((x) => x !== id)), [])
+  const markAllRead = useCallback(() => setUnreadIds([]), [])
   const notify = (message) => {
     setToast(message)
     window.clearTimeout(notify.t)
@@ -41,7 +46,7 @@ export function AppProvider({ children }) {
   }, [signIn])
 
   return (
-    <AppContext.Provider value={{ mode, setMode, user, setUser: (u) => setUser(adaptUser(u)), signIn, signOut, session, toast, notify, clearToast: () => setToast(null) }}>
+    <AppContext.Provider value={{ mode, setMode, user, setUser: (u) => setUser(adaptUser(u)), signIn, signOut, session, toast, notify, clearToast: () => setToast(null), unread: unreadIds.length, unreadIds, markRead, markAllRead }}>
       {children}
     </AppContext.Provider>
   )

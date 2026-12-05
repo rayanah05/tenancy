@@ -16,16 +16,18 @@ export class ApiError extends Error {
   }
 }
 
-async function raw(path, { method = 'GET', body } = {}) {
+async function raw(path, { method = 'GET', body, blob = false } = {}) {
   const headers = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData // file uploads
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   let res
   try {
-    res = await fetch(BASE + path, { method, headers, credentials: 'include', body: body === undefined ? undefined : JSON.stringify(body) })
+    res = await fetch(BASE + path, { method, headers, credentials: 'include', body: body === undefined ? undefined : isForm ? body : JSON.stringify(body) })
   } catch {
     throw new ApiError(0, { error: { code: 'offline', message: 'Cannot reach the server. Check your connection and try again.' } })
   }
+  if (blob && res.ok) return res.blob()
   const data = res.status === 204 ? null : await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, data)
   return data
@@ -47,5 +49,19 @@ export async function api(path, opts) {
     if (err.status !== 401 || path.startsWith('/api/auth/')) throw err
     await refreshSession()
     return raw(path, opts)
+  }
+}
+
+// Opens a private file (e.g. a contract PDF) in a new tab. The token goes in a header, so a plain link would not work.
+export async function openFile(path) {
+  const win = window.open('', '_blank')
+  try {
+    const blob = await api(path, { blob: true })
+    const url = URL.createObjectURL(blob)
+    if (win) win.location.href = url
+    else window.location.href = url
+  } catch (err) {
+    if (win) win.close()
+    throw err
   }
 }

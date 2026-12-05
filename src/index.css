@@ -8,10 +8,96 @@
 }
 @layer components {
   .card { @apply rounded-2xl border border-ink-line bg-white p-4 sm:p-5; }
-  .h-page { @apply text-2xl font-bold tracking-tight sm:text-[28px]; }
-  .h-section { @apply text-base font-bold; }
+  .h-page { @apply text-[28px] font-bold tracking-tight sm:text-[32px]; }
+  .h-section { @apply text-lg font-bold; }
   .muted { @apply text-sm text-ink-muted; }
   /* Key tag: the signature shape. A blue card with a ring hole. */
   .tag { @apply relative rounded-[22px] bg-brand-600 p-4 text-white sm:p-5; }
   .tag-ring { @apply inline-block h-3 w-3 shrink-0 rounded-full border-2 border-current; }
+}
+
+/* ---------- Motion ----------
+   Pages slide in, lists rise in one after another, things you can click lift
+   under the pointer and press down when clicked. All of it switches off when
+   the device asks for less motion. */
+@layer components {
+  .page-enter { animation: page-in 0.45s cubic-bezier(.2,.8,.2,1) backwards; }
+  .page-enter .card, .page-enter .rise { animation: grow-in 0.6s cubic-bezier(.2,1.3,.4,1) backwards; }
+  .page-enter :is(ul, ol, dl, .grid) > :nth-child(2) { animation-delay: 60ms; }
+  .page-enter :is(ul, ol, dl, .grid) > :nth-child(3) { animation-delay: 120ms; }
+  .page-enter :is(ul, ol, dl, .grid) > :nth-child(4) { animation-delay: 180ms; }
+  .page-enter :is(ul, ol, dl, .grid) > :nth-child(n+5) { animation-delay: 240ms; }
+  .lift { transition: transform 0.35s cubic-bezier(.2,1.4,.4,1), box-shadow 0.3s, border-color 0.2s; }
+  .lift:hover { transform: scale(1.035); box-shadow: 0 14px 30px rgba(44, 79, 158, 0.16); }
+  .lift:active { transform: scale(0.99); }
+  /* The icon in a row grows a little more than the row itself */
+  .lift .grid.place-items-center { transition: transform 0.35s cubic-bezier(.2,1.4,.4,1); }
+  .lift:hover .grid.place-items-center { transform: scale(1.12); }
+  .press:active:not(:disabled) { transform: scale(0.97); }
+  .nudge { display: inline-flex; transition: transform 0.25s; }
+  .group:hover .nudge { transform: translateX(3px); }
+  [dir='rtl'] .group:hover .nudge { transform: translateX(-3px); }
+  .fact { transition: transform 0.25s, box-shadow 0.25s; }
+  .fact:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(44, 79, 158, 0.12); }
+  .stamp-in { animation: stamp 0.6s 0.3s cubic-bezier(.2,1.4,.4,1) both; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes grow-in { from { opacity: 0; transform: scale(0.9); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.6) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(-8deg); } }
+
+/* ---------- More motion: every part of the app ---------- */
+@layer components {
+  /* Sidebar: the icon nudges and grows under the pointer */
+  .nav-item svg { transition: transform 0.3s cubic-bezier(.2,1.4,.4,1); }
+  .nav-item:hover svg { transform: scale(1.15) rotate(-6deg); }
+  .nav-item[aria-current='page'] svg { animation: icon-pop 0.45s cubic-bezier(.2,1.4,.4,1); }
+  /* Bell rings on hover; the unread dot breathes */
+  .bell:hover svg { animation: ring 0.7s ease-in-out; transform-origin: 50% 10%; }
+  .pulse-dot { animation: pulse 2s ease-in-out infinite; }
+  /* Logo: the little house jumps when you hover the name */
+  .house-hop { animation: hop 0.7s cubic-bezier(.2,1.5,.4,1); transform-origin: 50% 100%; }
+  .wordmark .house { transition: transform 0.35s cubic-bezier(.2,1.6,.4,1); transform-origin: 50% 100%; }
+  a:hover .wordmark .house, .wordmark:hover .house { transform: translateY(-3px) scale(1.12); }
+  /* Badges, alerts, toasts and dialogs arrive instead of just appearing */
+  .badge-pop { animation: badge-pop 0.45s 0.15s cubic-bezier(.2,1.5,.4,1) backwards; }
+  .alert-in { animation: alert-in 0.4s cubic-bezier(.2,.9,.3,1.2) backwards; }
+  .toast-in { animation: toast-in 0.45s cubic-bezier(.2,1.3,.4,1) backwards; }
+  .fade-in { animation: fade 0.25s ease-out backwards; }
+  .dialog-in { animation: dialog-in 0.4s cubic-bezier(.2,1.3,.4,1) backwards; }
+  /* Empty states float gently so the page never looks frozen */
+  .float { animation: float 3.2s ease-in-out infinite; }
+  /* Form fields glow softly when you click into them */
+  input:not([type='checkbox']):not([type='radio']), select, textarea { transition: border-color 0.2s, box-shadow 0.25s; }
+  input:not([type='checkbox']):not([type='radio']):focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(44, 79, 158, 0.15); border-color: #2C4F9E; }
+  input[type='checkbox'], input[type='radio'] { transition: transform 0.2s cubic-bezier(.2,1.5,.4,1); }
+  input[type='checkbox']:active, input[type='radio']:active { transform: scale(0.85); }
+  /* Table rows and plain links react too */
+  tbody tr { transition: background-color 0.2s; }
+  tbody tr:hover { background-color: #F5F8FD; }
+  /* Feature cards on the landing page: the icon grows with the card */
+  .group:hover > .grid.place-items-center, .group:hover > span.grid { transform: scale(1.12) rotate(-4deg); }
+  .group > .grid.place-items-center, .group > span.grid { transition: transform 0.35s cubic-bezier(.2,1.4,.4,1); }
+}
+@keyframes hop { 0% { transform: translateY(0) scale(1); } 30% { transform: translateY(-7px) scale(1.15, 0.9); } 55% { transform: translateY(0) scale(0.92, 1.1); } 75% { transform: translateY(-2px) scale(1.04); } 100% { transform: none; } }
+@keyframes icon-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(138, 59, 48, 0.4); } 50% { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(138, 59, 48, 0); } }
+@keyframes badge-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes alert-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.95); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Printing the contract ("Download PDF"): only the contract itself is printed */
+@media print {
+  body * { visibility: hidden; }
+  .contract, .contract * { visibility: visible; }
+  .contract { position: absolute; inset-inline-start: 0; top: 0; width: 100%; }
+  .contract button { display: none; }
 }
