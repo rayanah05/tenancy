@@ -18,6 +18,18 @@ const userSchema = new mongoose.Schema(
     resetTokenHash: String,
     resetTokenExpires: Date,
     passwordChangedAt: Date,
+    // Profile photo: a small square image (data URL), resized in the browser before upload
+    avatar: { type: String, default: '' },
+    // Settings
+    whatsappReminders: { type: Boolean, default: false },
+    remindDays: { type: Number, enum: [1, 3, 7], default: 3 },
+    startMode: { type: String, enum: ['landlord', 'tenant'], default: 'landlord' },
+    // Where tenants should send rent (shown only to this landlord's tenants)
+    bankIban: { type: String, default: '' },
+    bankName: { type: String, default: '' },
+    lastLoginAt: Date,
+    lastLoginAgent: { type: String, default: '' },
+    deletedAt: Date,
   },
   { timestamps: true },
 )
@@ -33,6 +45,14 @@ userSchema.methods.toPublic = function toPublic() {
     language: this.language,
     reminders: this.reminders,
     passwordChangedAt: this.passwordChangedAt || null,
+    avatar: this.avatar || '',
+    whatsappReminders: this.whatsappReminders,
+    remindDays: this.remindDays,
+    startMode: this.startMode,
+    bankIban: this.bankIban || '',
+    bankName: this.bankName || '',
+    lastLoginAt: this.lastLoginAt || null,
+    lastLoginAgent: this.lastLoginAgent || '',
   }
 }
 

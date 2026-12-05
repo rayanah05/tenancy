@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '../../context/AppContext'
 import { Alert, Button, Card, Field, PageTitle } from '../../components/ui'
 import { api, apiEnabled } from '../../lib/api'
+import PhotoPicker from '../../components/PhotoPicker'
 
 export default function Profile() {
   const { t } = useTranslation()
@@ -40,10 +41,7 @@ export default function Profile() {
       <PageTitle>{t('profile.title')}</PageTitle>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <div className="mb-5 flex items-center gap-4">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-brand-600 text-xl font-bold text-white" aria-hidden="true">{user.initials}</span>
-            <Button type="button" variant="secondary">{t('profile.changePhoto')}</Button>
-          </div>
+          <div className="mb-6"><PhotoPicker /></div>
           <form noValidate onSubmit={save} className="space-y-4">
             {problem && <Alert>{problem}</Alert>}
             <Field label={t('auth.fullName')} required autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} />

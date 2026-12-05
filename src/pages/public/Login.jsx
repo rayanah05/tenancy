@@ -14,7 +14,7 @@ export default function Login() {
   const [params] = useSearchParams()
   const { state } = useLocation()
   const { signIn } = useApp()
-  const next = params.get('next') || '/landlord'
+  const asked = params.get('next')
   const [form, setForm] = useState({ email: state?.email || '', password: '' })
   const [errors, setErrors] = useState({})
   const [problem, setProblem] = useState('')
@@ -34,8 +34,10 @@ export default function Login() {
     }
     setBusy(true)
     try {
-      signIn(await api('/api/auth/login', { method: 'POST', body: form }))
-      navigate(next, { replace: true })
+      const session = await api('/api/auth/login', { method: 'POST', body: form })
+      signIn(session)
+      // Without a page to return to, open the dashboard chosen in Settings → "Open the app as"
+      navigate(asked || (session.user.startMode === 'tenant' ? '/tenant' : '/landlord'), { replace: true })
     } catch (err) {
       if (err.code === 'email_not_verified') navigate('/verify-email', { state: { email: form.email } })
       else setProblem(err.status === 401 ? t('auth.errWrong') : err.message)
@@ -57,7 +59,7 @@ export default function Login() {
         <Button type="submit" full disabled={busy}>{busy ? t('common.wait') : t('auth.login')}</Button>
         {!apiEnabled && <p className="text-center text-xs text-ink-muted">{t('auth.demo')}</p>}
       </form>
-      <p className="mt-6 text-center text-sm">{t('auth.noAccount')} <Link to={`/register${next !== '/landlord' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-700 underline-offset-2 hover:underline">{t('auth.register')}</Link></p>
+      <p className="mt-6 text-center text-sm">{t('auth.noAccount')} <Link to={`/register${asked ? `?next=${encodeURIComponent(asked)}` : ''}`} className="font-semibold text-brand-700 underline-offset-2 hover:underline">{t('auth.register')}</Link></p>
     </AuthCard>
   )
 }

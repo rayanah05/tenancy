@@ -70,8 +70,18 @@ router.post('/login', validate({ body: z.object({ email: S.email, password: z.st
     if (requireVerified() && !user.emailVerified) {
       throw new ApiError(403, 'email_not_verified', 'Verify your email first. Check your inbox for the link.')
     }
+    user.lastLoginAt = new Date()
+    user.lastLoginAgent = describeAgent(req.get('user-agent'))
+    await user.save()
     res.json(startSession(res, user))
   })
+
+// "Chrome on Windows" from a browser's user-agent text (shown in Settings → Last login)
+function describeAgent(ua = '') {
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'a browser'
+  const os = /Windows/.test(ua) ? 'Windows' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : ''
+  return os ? `${browser} on ${os}` : browser
+}
 
 // POST /api/auth/refresh — uses the httpOnly cookie, returns a new access token and rotates the cookie
 router.post('/refresh', async (req, res) => {
