@@ -13,7 +13,7 @@ function createApp() {
   app.set('trust proxy', 1) // Render sits behind a proxy; needed for secure cookies and rate limits
   app.use(helmet())
   app.use(cors({ origin: clientOrigins, credentials: true }))
-  app.use(express.json({ limit: '100kb' }))
+  app.use(express.json({ limit: '300kb' }))
   app.use(cookieParser())
 
   // Brute-force protection on login and password reset (NFR-07)
@@ -25,9 +25,11 @@ function createApp() {
   app.use('/api/auth', require('./routes/auth'))
   app.use('/api/me', require('./routes/me'))
   app.use('/api/properties', require('./routes/properties'))
+  app.use('/api/leases/:id/ending', require('./routes/ending'))
   app.use('/api/leases', require('./routes/leases').leases)
   app.use('/api/invites', require('./routes/leases').invites)
   app.use('/api/dashboard', require('./routes/dashboard'))
+  app.use('/api/verify', require('./routes/verify'))
   // Feature routes are mounted here as they are built (auth, properties, leases, rent, requests…)
 
   app.use((req, _res, next) => next(notFound('Route')))
