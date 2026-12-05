@@ -11,6 +11,9 @@ COSC 484/484L Web Engineering, Fall 2026.
 |---|---|---|
 | API setup, accounts, login, email verification, password reset, profile (FR-01 to FR-06) | Rayana | Working, tested |
 | Properties, leases, invites, home screens (FR-07 to FR-11) | Rayana | Working, tested |
+| Lease contract signed by both sides (standard or uploaded PDF), no duplicate properties or invites | Rayana | Working, tested |
+| Ending a lease early: request, talk (call / WhatsApp), agree or suggest a date, notice if no agreement | Rayana | Working, tested |
+| WhatsApp buttons (send invite, message the other side) | Rayana | Working, tested |
 | Rent months, proof upload and review, receipts (FR-12 to FR-16) | Shahd | Screens only (sample data) |
 | Maintenance requests, notifications (FR-17 to FR-20) | Shahd | Screens only (sample data) |
 | MongoDB Atlas, deployment | Rayana | Next |

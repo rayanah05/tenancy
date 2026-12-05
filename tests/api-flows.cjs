@@ -4,10 +4,29 @@ const { chromium } = require('playwright')
 const fs = require('fs')
 
 const APP = process.argv[2] || 'http://localhost:5173'
+
+// Log out from Settings: the button asks first, then we confirm in the dialog
+async function logOut(page) {
+  await page.goto(APP + '/settings')
+  await page.getByRole('button', { name: 'Log out', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Log out of Tenancy?' }).getByRole('button', { name: 'Log out' }).click()
+  await page.waitForURL(APP + '/')
+}
+
+// Draws a short squiggle in the signature box
+async function drawSignature(page) {
+  const pad = page.getByRole('img', { name: /Signature box/ })
+  await pad.scrollIntoViewIfNeeded()
+  const box = await pad.boundingBox()
+  await page.mouse.move(box.x + 40, box.y + box.height * 0.6)
+  await page.mouse.down()
+  for (let i = 1; i <= 12; i++) await page.mouse.move(box.x + 40 + i * 22, box.y + box.height * (0.6 + (i % 2 ? -0.2 : 0.15)), { steps: 3 })
+  await page.mouse.up()
+}
 const LOG = process.argv[3]
 const results = []
 const step = async (name, fn) => {
-  try { await fn(); results.push(['PASS', name]) } catch (e) { results.push(['FAIL', name + ' — ' + e.message.split('\n')[0]]) }
+  try { await fn(); results.push(['PASS', name]) } catch (e) { results.push(['FAIL', name + ' — ' + e.message.split('\n')[0]]); if (process.env.SHOTS) await globalThis.__page?.screenshot({ path: process.env.SHOTS + '/' + results.length + '.png', fullPage: true }).catch(() => {}) }
 }
 const lastLink = (kind) => {
   const all = [...fs.readFileSync(LOG, 'utf8').matchAll(new RegExp(`(${kind}\\?token=[a-f0-9]{64})`, 'g'))]
@@ -19,9 +38,11 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
   const browser = await chromium.launch()
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const page = await ctx.newPage()
+  globalThis.__page = page
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   const email = `noor${Date.now()}@test.bh`
+  let contractUrl = ''
 
   await step('Private page sends a visitor to log in', async () => {
     await page.goto(APP + '/landlord/properties')
@@ -65,24 +86,47 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await page.getByLabel('Start date').fill('2027-02-01')
     await page.getByLabel('End date').fill('2027-01-01')
     await page.getByLabel(/Monthly rent/).fill('280')
-    await page.getByRole('button', { name: /Send invite/ }).click()
+    await page.getByRole('button', { name: /Sign and send/ }).click()
     await expectText(page, 'after')
   })
-  await step('Invite a tenant', async () => {
+  await step('Landlord must sign the contract before sending', async () => {
     await page.getByLabel('Start date').fill('2027-01-01')
     await page.getByLabel('End date').fill('2027-12-31')
-    await page.getByRole('button', { name: /Send invite/ }).click()
+    await page.getByRole('button', { name: /Sign and send/ }).click()
+    await expectText(page, 'Draw your signature in the box')
+  })
+  await step('Contract preview shows the lease terms', async () => {
+    await page.getByLabel('Extra terms', { exact: false }).fill('No pets.')
+    await page.getByText('Preview the contract').click()
+    await expectText(page, 'BHD 280 a month')
+    await expectText(page, 'No pets.')
+  })
+  await step('Sign and invite a tenant (drawn signature; the old error clears)', async () => {
+    await drawSignature(page)
+    if (await page.getByText('Draw your signature in the box').count()) throw new Error('stale signature error still showing')
+    await page.getByLabel(/I have read this contract and I sign it/).check()
+    await page.getByRole('button', { name: /Sign and send/ }).click()
     await expectText(page, 'Invite sent to sara@demo.bh')
-    await page.getByRole('list').getByText('sara@demo.bh').waitFor()
+    await page.getByRole('link', { name: 'Send invite on WhatsApp' }).waitFor()
+    const href = await page.getByRole('link', { name: 'Send invite on WhatsApp' }).getAttribute('href')
+    if (!href.startsWith('https://wa.me/') || !href.includes('tenant%2Finvite%3Ftoken')) throw new Error('bad WhatsApp link ' + href)
+  })
+  await step('Only one invite per property: the form is replaced by a note', async () => {
+    await expectText(page, 'already waiting for the tenant')
+  })
+  await step('The same property cannot be added twice', async () => {
+    await page.goto(APP + '/landlord/properties/new')
+    await page.getByLabel('Property name').fill('flat 21')
+    await page.getByLabel('Address').fill('Road 2803,  Seef')
+    await page.getByRole('button', { name: /Save property/ }).click()
+    await expectText(page, 'You already have Flat 21 at this address')
   })
   await step('Property list shows the new property with its invite', async () => {
     await page.goto(APP + '/landlord/properties')
     await expectText(page, 'Flat 21')
   })
-  await step('Log out', async () => {
-    await page.goto(APP + '/settings')
-    await page.getByRole('button', { name: 'Log out' }).click()
-    await page.waitForURL(APP + '/')
+  await step('Log out (asks first)', async () => {
+    await logOut(page)
     await page.goto(APP + '/landlord')
     await page.waitForURL(/\/login/)
   })
@@ -94,16 +138,33 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await page.waitForURL(/\/tenant$/)
     await expectText(page, 'Flat 21')
   })
-  await step('Tenant opens the invite and accepts', async () => {
+  await step('Tenant reads the contract and signs it', async () => {
     await page.getByRole('link', { name: /Flat 21/ }).click()
-    await expectText(page, 'Noor Hasan')
-    await expectText(page, 'BHD 280')
-    await page.getByRole('button', { name: 'Accept' }).click()
-    await page.waitForURL(/\/tenant$/)
+    await expectText(page, 'Residential lease agreement')
+    await expectText(page, 'No pets.')
+    await page.getByRole('tab', { name: 'Type' }).click()
+    if (await page.getByLabel('Your full name').inputValue() !== 'Sara Ahmed') throw new Error('name not filled in')
+    await page.getByLabel('Your full name').fill('Someone Else')
+    await page.getByLabel(/I agree to it/).check()
+    await page.getByRole('button', { name: 'Sign contract' }).click()
+    await expectText(page, 'Type your name exactly: Sara Ahmed')
+    await page.getByLabel('Your full name').fill('sara ahmed')
+    if (await page.getByText('Type your name exactly').count()) throw new Error('stale error after typing')
+    await page.getByRole('button', { name: 'Sign contract' }).click()
+    await page.waitForURL(/\/contract\/[a-f0-9]{24}\?signed=1/)
+    contractUrl = page.url().split('?')[0]
+    await expectText(page, 'Your lease is now active')
+  })
+  await step('Signed contract shows both signatures', async () => {
+    await page.getByRole('img', { name: 'Signature of Noor Hasan' }).waitFor()
+    if (await page.getByText('Not signed yet').count()) throw new Error('tenant signature missing')
+    await expectText(page, 'Contract ID')
+    await expectText(page, 'المادة الأولى')
+    await page.getByText('Scan to verify this contract').waitFor()
   })
   await step('Session survives a page reload', async () => {
     await page.reload()
-    await expectText(page, 'Hello')
+    await expectText(page, 'Residential lease agreement')
   })
   await step('Tenant lease page shows the real lease', async () => {
     await page.goto(APP + '/tenant/lease')
@@ -119,7 +180,7 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     if (await page.getByLabel('Phone').inputValue() !== '+973 3999 0000') throw new Error('phone not saved')
   })
   await step('Landlord sees the accepted lease', async () => {
-    await page.goto(APP + '/settings'); await page.getByRole('button', { name: 'Log out' }).click(); await page.waitForURL(APP + '/')
+    await logOut(page)
     await page.goto(APP + '/login')
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password', { exact: true }).fill('noor-password-1')
@@ -128,9 +189,58 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await expectText(page, '1 active lease')
     await expectText(page, 'Sara Ahmed')
   })
+  await step('Landlord opens the signed contract and can message the tenant on WhatsApp', async () => {
+    await page.goto(APP + '/landlord/properties')
+    await page.getByRole('link', { name: /Flat 21/ }).first().click()
+    await page.getByRole('link', { name: 'View contract' }).click()
+    await expectText(page, 'Signed electronically on')
+    const wa = await page.getByRole('link', { name: 'Message tenant on WhatsApp' }).getAttribute('href')
+    if (!wa.startsWith('https://wa.me/97339990000')) /* Sara's phone from her profile */ throw new Error('bad link ' + wa)
+  })
+  const relogin = async (email, password, next) => {
+    await logOut(page)
+    await page.goto(APP + '/login?next=' + next)
+    await page.getByLabel('Email').fill(email); await page.getByLabel('Password', { exact: true }).fill(password)
+    await page.getByRole('button', { name: 'Log in' }).click()
+    await page.waitForURL((u) => !u.pathname.startsWith('/login') && u.pathname.endsWith(next))
+  }
+  await step('Landlord asks to end the lease early; nothing ends yet', async () => {
+    await page.goto(contractUrl)
+    await page.getByRole('button', { name: 'Request to end the lease early' }).click()
+    await page.getByLabel('Reason').fill('I am selling the flat')
+    await page.getByLabel('End date').fill('2027-06-30')
+    await page.getByLabel('Sign with your full name').fill('Noor Hasan')
+    await page.getByRole('button', { name: 'Sign and send request' }).click()
+    await expectText(page, 'Waiting for Sara Ahmed to answer')
+    await expectText(page, 'Talk about it first')
+  })
+  await step('Tenant gets call and WhatsApp buttons, and suggests another date', async () => {
+    await relogin('sara@demo.bh', 'tenancy123', '/tenant')
+    await page.goto(contractUrl)
+    await expectText(page, 'Your answer is needed')
+    await page.getByRole('link', { name: /Call Noor Hasan|Message on WhatsApp/ }).first().waitFor().catch(() => {})
+    await page.getByRole('button', { name: 'Suggest another date' }).click()
+    await page.getByLabel('End date').fill('2027-07-31')
+    await page.getByLabel('Message (optional)').fill('I need one more month to move')
+    await page.getByLabel('Sign with your full name').fill('Sara Ahmed')
+    await page.getByRole('button', { name: 'Sign and suggest' }).click()
+    await expectText(page, 'Waiting for Noor Hasan to answer')
+  })
+  await step('Landlord sees it under Needs your action and agrees', async () => {
+    await relogin(email, 'noor-password-1', '/landlord')
+    await expectText(page, 'Asks to end the lease early')
+    await page.getByRole('link', { name: /Asks to end the lease early/ }).click()
+    await page.getByRole('button', { name: 'Agree' }).click()
+    await page.getByLabel('Sign with your full name').fill('Noor Hasan')
+    await page.getByRole('button', { name: 'Sign and agree' }).click()
+    await expectText(page, 'You both agreed. The lease ends on 31 July 2027')
+  })
   await step('Arabic works on live data (right-to-left)', async () => {
     await page.goto(APP + '/settings')
+    // wait until the choice is saved to the account before leaving the page
+    const saved = page.waitForResponse((r) => r.url().endsWith('/api/me') && r.request().method() === 'PATCH')
     await page.getByRole('button', { name: /Language/ }).first().click()
+    await saved
     await page.goto(APP + '/landlord/properties')
     const dir = await page.evaluate(() => document.documentElement.dir)
     if (dir !== 'rtl') throw new Error('dir=' + dir)

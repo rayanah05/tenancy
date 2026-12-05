@@ -5,7 +5,8 @@ const memoryModel = require('./memoryModel')
 const MODELS = {
   User: [{ phone: '', emailVerified: false, language: 'en', reminders: true, tokenVersion: 0 }, ['email']],
   Property: [{ type: 'flat', bedrooms: 1, photoUrl: '' }, []],
-  Lease: [{ status: 'pending' }, []],
+  Lease: [{ status: 'pending', tenantPhone: '' }, []],
+  File: [{}, []],
 }
 
 function useMemoryModels() {

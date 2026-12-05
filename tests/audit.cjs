@@ -8,7 +8,7 @@ const ROUTES = ['/', '/login', '/register', '/verify-email', '/forgot-password',
   '/landlord/properties/flat-12/rent', '/landlord/properties/flat-12/receipts', '/landlord/properties/flat-12/requests', '/landlord/properties/flat-12/requests/r1',
   '/landlord/properties/villa-2/receipts',
   '/tenant', '/tenant/invite', '/tenant/lease', '/tenant/lease/pay', '/tenant/lease/pay/submitted', '/tenant/lease/history', '/tenant/lease/receipts',
-  '/tenant/lease/requests', '/tenant/lease/requests/new', '/tenant/lease/requests/r2', '/settings', '/settings/profile', '/notifications', '/does-not-exist']
+  '/tenant/lease/requests', '/tenant/lease/requests/new', '/tenant/lease/requests/r2', '/settings', '/settings/profile', '/settings/reminders', '/settings/preferences', '/settings/payment', '/settings/security', '/settings/about', '/help', '/notifications', '/does-not-exist']
 ;(async () => {
   const browser = await chromium.launch()
   const results = []
