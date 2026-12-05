@@ -1,8 +1,9 @@
 // Talks to the Tenancy API. The access token lives only in memory; the refresh token is an
 // httpOnly cookie the browser sends to /api/auth/refresh by itself.
 // When VITE_API_URL is not set, the app runs on the sample data in data/mock.js (the prototype).
+// On Vercel it is "/" so calls go to /api on the same site and Vercel forwards them to the server.
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
-export const apiEnabled = Boolean(BASE)
+export const apiEnabled = Boolean(import.meta.env.VITE_API_URL)
 
 let accessToken = null
 export const setAccessToken = (t) => { accessToken = t }

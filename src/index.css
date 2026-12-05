@@ -101,3 +101,7 @@
   .contract { position: absolute; inset-inline-start: 0; top: 0; width: 100%; }
   .contract button { display: none; }
 }
+
+/* Edge adds its own show-password eye; the app already has one */
+input::-ms-reveal,
+input::-ms-clear { display: none; }
