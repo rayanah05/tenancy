@@ -27,14 +27,14 @@ async function sendWithBrevoApi(mail) {
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: parseFrom(mail.from), to: [{ email: mail.to }], subject: mail.subject, textContent: mail.text }),
+    body: JSON.stringify({ sender: parseFrom(mail.from), to: [{ email: mail.to }], subject: mail.subject, textContent: mail.text, ...(mail.html && { htmlContent: mail.html }) }),
     signal: AbortSignal.timeout(10000),
   })
   if (!res.ok) throw new Error(`Brevo API ${res.status}: ${(await res.text()).slice(0, 200)}`)
 }
 
-async function send({ to, subject, text }) {
-  const mail = { from: process.env.MAIL_FROM || 'Tenancy <no-reply@tenancy.app>', to, subject, text }
+async function send({ to, subject, text, html }) {
+  const mail = { from: process.env.MAIL_FROM || 'Tenancy <no-reply@tenancy.app>', to, subject, text, ...(html && { html }) }
   outbox.push(mail)
   if (outbox.length > 50) outbox.shift()
   if (env === 'test') return

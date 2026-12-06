@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../../context/AppContext'
 import { Icon } from '../../components/ui'
+import { apiEnabled } from '../../lib/api'
 
 // Each kind of notification has its own soft colour
 const TINT = {
@@ -13,14 +14,16 @@ const TINT = {
   bell: 'bg-[#F3E8F7] text-[#6B3A86]',
 }
 
-// Sample notifications until the notifications module is connected. `action` is the quick button.
-const ITEMS = [
+// Sample notifications for the prototype. A real account starts empty until the notifications
+// module is connected. `action` is the quick button.
+const SAMPLE = [
   { key: 'n1', role: 'landlord', to: '/landlord/properties/flat-12/rent', icon: 'receipt', time: '2h', day: 'today', property: 'Flat 12', action: 'review' },
   { key: 'n2', role: 'landlord', to: '/landlord/properties/flat-4/requests', icon: 'wrench', time: '5h', day: 'today', property: 'Flat 4', action: 'open' },
   { key: 'n3', role: 'tenant', to: '/tenant/lease/receipts', icon: 'check', time: 'yesterday', day: 'yesterday', property: 'Flat 12' },
   { key: 'n5', role: 'tenant', to: '/tenant/lease/pay', icon: 'bell', time: 'yesterday', day: 'yesterday', property: 'Flat 12', action: 'pay' },
   { key: 'n4', role: 'tenant', to: '/tenant/lease/requests/r2', icon: 'wrench', time: '2 Dec', day: 'earlier', property: 'Flat 12', action: 'open' },
 ]
+const ITEMS = apiEnabled ? [] : SAMPLE
 
 // One inbox panel: tabs with counts, group by day (a timeline) or by property, and quick buttons
 export default function Notifications() {
@@ -74,6 +77,13 @@ export default function Notifications() {
         </div>
 
         <div key={`${filter}-${by}`} className="page-enter pb-2">
+          {shown.length === 0 && (
+            <div className="grid place-items-center px-6 py-12 text-center">
+              <span className="float grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-700" aria-hidden="true"><Icon name="bell" className="h-6 w-6" /></span>
+              <p className="mt-3 font-bold">{t('notifs.emptyTitle')}</p>
+              <p className="mt-1 max-w-sm text-sm text-ink-muted">{t('notifs.emptyText')}</p>
+            </div>
+          )}
           {groups.filter(([, , list]) => list.length).map(([key, label, list]) => (
             <section key={key} aria-labelledby={`g-${key}`}>
               <h2 id={`g-${key}`} className="ms-[60px] mt-3 text-xs font-bold uppercase tracking-[0.15em] text-ink-muted">

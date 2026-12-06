@@ -15,9 +15,9 @@ export function AppProvider({ children }) {
   // 'loading' while we check for an existing session on first load
   const [session, setSession] = useState(apiEnabled ? 'loading' : 'ready')
   const [toast, setToast] = useState(null)
-  // Unread notifications (sample ids until the notifications module is connected).
-  // Opening one, or pressing its quick button, marks it read and the count goes down.
-  const [unreadIds, setUnreadIds] = useState(['n1', 'n2'])
+  // Unread notifications. The prototype shows two sample ones; a real account starts at zero
+  // until the notifications module is connected. Opening one marks it read and the count goes down.
+  const [unreadIds, setUnreadIds] = useState(apiEnabled ? [] : ['n1', 'n2'])
   const markRead = useCallback((id) => setUnreadIds((ids) => ids.filter((x) => x !== id)), [])
   const markAllRead = useCallback(() => setUnreadIds([]), [])
   const notify = (message) => {
