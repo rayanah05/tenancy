@@ -319,23 +319,28 @@ export function Steps({ steps, current, label }) {
 }
 
 /* ---------- Key wallet pieces ---------- */
-// Logo: a landlord tag and a tenant tag on one ring (one shared record)
-// App icon: the house from the logo on a blue tile
-export function LogoMark({ className = 'h-8 w-8', tile = true }) {
+// App icon: a landlord tag and a tenant tag on one ring (one shared record)
+export function LogoMark({ className = 'h-8 w-8', light = false }) {
+  const tile = light ? '#fff' : '#2C4F9E'
+  const tag = light ? '#2C4F9E' : '#fff'
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>
-      {tile && <rect width="64" height="64" rx="16" fill="#2C4F9E" />}
-      <path d="M14 52V30L32 14l18 16v22z" fill={tile ? '#fff' : '#2C4F9E'} />
-      <rect x="27" y="36" width="10" height="16" rx="2" fill={tile ? '#2C4F9E' : '#fff'} />
+      <rect width="64" height="64" rx="16" fill={tile} />
+      <g transform="translate(8 8) scale(.75)" fill={tag}>
+        <circle cx="32" cy="12" r="7" fill="none" stroke={tag} strokeWidth="4" />
+        <rect x="12" y="18" width="24" height="40" rx="9" opacity=".55" transform="rotate(-12 24 20)" />
+        <rect x="28" y="18" width="24" height="40" rx="9" transform="rotate(12 40 20)" />
+      </g>
     </svg>
   )
 }
 
-// The name with a small house in place of the "a": Ten⌂ncy. Always written in English letters.
-export function Wordmark({ className = 'text-[22px]', light = false, hopKey }) {
+// The logo: the key tags icon, then the name with a house for the "a"
+export function Wordmark({ className = 'text-[22px]', light = false, hopKey, mark = true }) {
   return (
-    <span dir="ltr" className={`wordmark inline-flex items-baseline font-logo font-bold leading-none tracking-[-0.02em] ${light ? 'text-white' : 'text-ink'} ${className}`}>
+    <span dir="ltr" className={`wordmark inline-flex items-center gap-[0.3em] font-logo font-bold leading-none tracking-[-0.02em] ${light ? 'text-white' : 'text-ink'} ${className}`}>
       <span className="sr-only">Tenancy</span>
+      {mark && <LogoMark light={light} className="logo-mark h-[1.25em] w-[1.25em] shrink-0" />}
       <span aria-hidden="true" className="inline-flex items-baseline">Ten
         <svg key={hopKey} viewBox="0 0 44 40" className={`house mx-[0.02em] h-[0.6em] w-[0.66em] ${hopKey ? 'house-hop' : ''}`} focusable="false">
           <path d="M3 40V18L22 2l19 16v22z" fill={light ? '#fff' : '#2C4F9E'} />
