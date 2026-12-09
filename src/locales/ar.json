@@ -427,7 +427,69 @@
     "n5": "إيجار ديسمبر مستحق خلال 3 أيام",
     "n5Sub": "300 د.ب، مستحق 1 يناير",
     "emptyTitle": "لا توجد إشعارات بعد",
-    "emptyText": "ستظهر هنا الدفعات والإيصالات وتحديثات الصيانة."
+    "emptyText": "ستظهر هنا الدفعات والإيصالات وتحديثات الصيانة.",
+    "k": {
+      "invite_received": {
+        "title": "{{name}} دعاك إلى عقد إيجار",
+        "sub": "اقرأ العقد ووقّعه"
+      },
+      "invite_accepted": {
+        "title": "{{name}} وقّع عقد الإيجار",
+        "sub": "أصبح العقد ساريًا الآن"
+      },
+      "invite_declined": {
+        "title": "{{name}} رفض دعوتك",
+        "sub": "يمكنك دعوة شخص آخر"
+      },
+      "ending_requested": {
+        "title": "{{name}} طلب إنهاء العقد مبكرًا",
+        "sub": "تاريخ الإنهاء المقترح: {{date}}"
+      },
+      "ending_agreed": {
+        "title": "{{name}} وافق على إنهاء العقد",
+        "sub": "ينتهي العقد في {{date}}"
+      },
+      "ending_countered": {
+        "title": "{{name}} اقترح تاريخًا آخر للإنهاء",
+        "sub": "التاريخ الجديد: {{date}}"
+      },
+      "ending_declined": {
+        "title": "{{name}} رفض إنهاء العقد مبكرًا",
+        "sub": "يستمر العقد"
+      },
+      "ending_withdrawn": {
+        "title": "{{name}} سحب طلب إنهاء العقد",
+        "sub": "يستمر العقد"
+      },
+      "ending_notice": {
+        "title": "{{name}} أرسل إشعارًا بإنهاء العقد",
+        "sub": "ينتهي العقد في {{date}}"
+      },
+      "rent_due": {
+        "title": "موعد الإيجار قريب",
+        "sub": "{{amount}} د.ب، مستحق في {{date}}"
+      },
+      "rent_proof_uploaded": {
+        "title": "{{name}} رفع إثبات الدفع",
+        "sub": "إيجار {{month}}"
+      },
+      "rent_confirmed": {
+        "title": "تم تأكيد دفعتك",
+        "sub": "إيجار {{month}}، الإيصال جاهز"
+      },
+      "rent_rejected": {
+        "title": "تم رفض إثبات الدفع",
+        "sub": "{{reason}}"
+      },
+      "request_new": {
+        "title": "طلب صيانة جديد",
+        "sub": "{{title}}"
+      },
+      "request_updated": {
+        "title": "تم تحديث طلب الصيانة",
+        "sub": "{{title}}"
+      }
+    }
   },
   "notFound": {
     "title": "الصفحة غير موجودة",

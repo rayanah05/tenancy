@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '../../context/AppContext'
 import { Icon } from '../../components/ui'
 import { apiEnabled } from '../../lib/api'
+import { shape } from '../../lib/notifications'
 
 // Each kind of notification has its own soft colour
 const TINT = {
@@ -23,12 +24,15 @@ const SAMPLE = [
   { key: 'n5', role: 'tenant', to: '/tenant/lease/pay', icon: 'bell', time: 'yesterday', day: 'yesterday', property: 'Flat 12', action: 'pay' },
   { key: 'n4', role: 'tenant', to: '/tenant/lease/requests/r2', icon: 'wrench', time: '2 Dec', day: 'earlier', property: 'Flat 12', action: 'open' },
 ]
-const ITEMS = apiEnabled ? [] : SAMPLE
 
 // One inbox panel: tabs with counts, group by day (a timeline) or by property, and quick buttons
 export default function Notifications() {
-  const { t } = useTranslation()
-  const { notify, unread, unreadIds, markRead, markAllRead } = useApp()
+  const { t, i18n } = useTranslation()
+  const { notify, unread, unreadIds, markRead, markAllRead, notifs } = useApp()
+  const ITEMS = apiEnabled ? notifs.map((n) => shape(n, i18n.language)) : SAMPLE
+  // Sample items use the old n1..n5 texts; real ones use notifs.k.<kind> with their values
+  const title = (n) => (n.text ? t(`notifs.k.${n.text}.title`, n.values) : t(`notifs.${n.key}`))
+  const sub = (n) => (n.text ? t(`notifs.k.${n.text}.sub`, n.values) : t(`notifs.${n.key}Sub`))
   const [filter, setFilter] = useState('all')
   const [by, setBy] = useState('day')
   const shown = ITEMS.filter((n) => filter === 'all' || n.role === filter)
@@ -97,8 +101,8 @@ export default function Notifications() {
                     <li key={n.key} className={`rise group relative flex items-center gap-3.5 py-3 pe-4 ps-5 transition-colors hover:bg-[#EEF3FB] ${isNew ? 'bg-[#F7F9FD]' : ''}`}>
                       <span className={`relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full ring-4 ring-white transition-transform duration-300 group-hover:scale-110 ${TINT[n.icon]}`}><Icon name={n.icon} className="h-4 w-4" /></span>
                       <Link to={n.to} onClick={() => markRead(n.key)} className="min-w-0 flex-1 after:absolute after:inset-0 after:content-['']">
-                        <span dir="auto" className={`block text-[15px] ${isNew ? 'font-bold' : 'font-medium'}`}>{t(`notifs.${n.key}`)}</span>
-                        <span dir="auto" className="mt-0.5 block text-[13px] text-ink-muted">{[t(`notifs.${n.key}Sub`), n.property, t(`nav.${n.role}`)].join(t('common.sep'))}</span>
+                        <span dir="auto" className={`block text-[15px] ${isNew ? 'font-bold' : 'font-medium'}`}>{title(n)}</span>
+                        <span dir="auto" className="mt-0.5 block text-[13px] text-ink-muted">{[sub(n), n.property, t(`nav.${n.role}`)].filter(Boolean).join(t('common.sep'))}</span>
                       </Link>
                       <span className="flex items-center gap-2 whitespace-nowrap text-xs text-ink-muted">
                         {n.time === 'yesterday' ? t('notifs.yesterday') : n.time}
@@ -106,7 +110,7 @@ export default function Notifications() {
                       </span>
                       {n.action && (
                         <Link to={n.to} onClick={() => markRead(n.key)} className={`press relative z-10 inline-flex min-h-[36px] shrink-0 items-center rounded-full px-3.5 text-sm font-bold sm:px-4 ${n.action === 'open' ? 'bg-brand-50 text-brand-700 hover:bg-brand-100' : 'bg-brand-600 text-white hover:bg-brand-700'}`}
-                          aria-label={`${t(`notifs.${n.action}`)}: ${t(`notifs.${n.key}`)}`}>{t(`notifs.${n.action}`)}</Link>
+                          aria-label={`${t(`notifs.${n.action}`)}: ${title(n)}`}>{t(`notifs.${n.action}`)}</Link>
                       )}
                     </li>
                   )

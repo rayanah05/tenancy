@@ -10,6 +10,7 @@ const { requirePropertyOwner } = require('../middleware/membership')
 const S = require('../lib/schemas')
 const { ApiError, badRequest } = require('../lib/errors')
 const { sendInvite, inviteLink } = require('../lib/invites')
+const { notify } = require('../lib/notify')
 const File = require('../models/File')
 const upload = require('../middleware/upload')
 const contract = require('../lib/contract')
@@ -145,6 +146,8 @@ router.post('/:id/leases', requirePropertyOwner(), upload.single('contractFile',
   lease.contract = { snapshot: snap, hash: contract.fingerprint(snap), fileId: file ? file._id : undefined,
     landlordSignedName: landlord.name, landlordSignedAt: new Date(), landlordSignMethod: sig.method, landlordSignImage: sig.image }
   const token = await sendInvite(lease, req.property, landlord)
+  const invited = await User.findOne({ email: b.tenantEmail })
+  if (invited) await notify({ userId: invited._id, role: 'tenant', kind: 'invite_received', lease, property: req.property, data: { name: landlord.name }, link: `/tenant/invite?lease=${lease._id}` })
   res.status(201).json({ lease: lease.toPublic(), inviteUrl: inviteLink(token) })
 })
 

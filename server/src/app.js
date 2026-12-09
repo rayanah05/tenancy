@@ -30,6 +30,7 @@ function createApp() {
   app.use('/api/invites', require('./routes/leases').invites)
   app.use('/api/dashboard', require('./routes/dashboard'))
   app.use('/api/verify', require('./routes/verify'))
+  app.use('/api/notifications', require('./routes/notifications'))
   // Feature routes are mounted here as they are built (auth, properties, leases, rent, requests…)
 
   app.use((req, _res, next) => next(notFound('Route')))

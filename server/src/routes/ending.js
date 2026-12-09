@@ -12,6 +12,7 @@ const validate = require('../middleware/validate')
 const { requireLeaseParty } = require('../middleware/membership')
 const contract = require('../lib/contract')
 const mailer = require('../lib/mailer')
+const { notify, leaseLink } = require('../lib/notify')
 const { ApiError, badRequest } = require('../lib/errors')
 const clock = require('../lib/clock')
 
@@ -42,11 +43,12 @@ function checkDate(date, lease, field = 'date') {
   if (date >= lease.end) throw badRequest('Pick a date before the lease ends', { [field]: `The lease already ends on ${fmt(lease.end)}` })
 }
 
-// Tell the other person by email (in-app notifications come with the notifications feature)
-async function tellOther(lease, role, subject, text) {
+// Tell the other person in the app and by email
+async function tellOther(lease, role, subject, text, note) {
   const otherId = role === 'landlord' ? lease.tenantId : lease.landlordId
   const [person, property] = await Promise.all([User.findById(otherId), Property.findById(lease.propertyId)])
   if (!person) return
+  if (note) await notify({ userId: otherId, role: other(role), kind: note.kind, lease, property, data: note.data, link: leaseLink(lease, other(role)) })
   const link = `${(process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')}/contract/${lease._id}`
   await mailer.send({ to: person.email, subject: `${subject} (${property ? property.name : 'your lease'})`, text: `${text}\n\nOpen the lease to reply:\n${link}` })
 }
@@ -78,7 +80,7 @@ router.post('/', validate({ body: z.object({
   checkDate(req.body.date, lease)
   lease.ending = { status: 'requested', awaiting: other(role), requestedBy: role, reason: req.body.reason, date: req.body.date, openedAt: new Date(), history: [] }
   log(lease, { by: role, name: me.name, action: 'requested', date: req.body.date, note: req.body.reason })
-  await tellOther(lease, role, `${me.name} asked to end the lease early`, `${me.name} would like to end the lease on ${fmt(req.body.date)}.\nReason: ${req.body.reason}\n\nPlease talk to them, then agree, suggest another date or decline in Tenancy.`)
+  await tellOther(lease, role, `${me.name} asked to end the lease early`, `${me.name} would like to end the lease on ${fmt(req.body.date)}.\nReason: ${req.body.reason}\n\nPlease talk to them, then agree, suggest another date or decline in Tenancy.`, { kind: 'ending_requested', data: { name: me.name, date: fmt(req.body.date) } })
   await reply(req, res, lease)
 })
 
@@ -100,19 +102,19 @@ router.post('/respond', validate({ body: z.discriminatedUnion('action', [
     e.awaiting = undefined
     log(lease, { by: role, name: me.name, action: 'agreed', date: e.date })
     await finish(lease, e.date)
-    await tellOther(lease, role, `${me.name} agreed to end the lease early`, `You both agreed: the lease ends on ${fmt(e.date)}.`)
+    await tellOther(lease, role, `${me.name} agreed to end the lease early`, `You both agreed: the lease ends on ${fmt(e.date)}.`, { kind: 'ending_answered', data: { name: me.name, action: 'agreed', date: fmt(e.date) } })
   } else if (b.action === 'counter') {
     checkSignature(b.signature, me)
     checkDate(b.date, lease)
     e.date = b.date
     e.awaiting = other(role)
     log(lease, { by: role, name: me.name, action: 'countered', date: b.date, note: b.note })
-    await tellOther(lease, role, `${me.name} suggested another end date`, `${me.name} suggested ending the lease on ${fmt(b.date)}.${b.note ? `\nNote: ${b.note}` : ''}`)
+    await tellOther(lease, role, `${me.name} suggested another end date`, `${me.name} suggested ending the lease on ${fmt(b.date)}.${b.note ? `\nNote: ${b.note}` : ''}`, { kind: 'ending_answered', data: { name: me.name, action: 'countered', date: fmt(b.date) } })
   } else {
     e.status = 'declined'
     e.awaiting = undefined
     log(lease, { by: role, name: me.name, action: 'declined', note: b.note })
-    await tellOther(lease, role, `${me.name} declined to end the lease early`, `${me.name} declined.${b.note ? `\nNote: ${b.note}` : ''}\nThe lease continues. If you still need to leave, you can give at least 30 days' notice in Tenancy.`)
+    await tellOther(lease, role, `${me.name} declined to end the lease early`, `${me.name} declined.${b.note ? `\nNote: ${b.note}` : ''}\nThe lease continues. If you still need to leave, you can give at least 30 days' notice in Tenancy.`, { kind: 'ending_answered', data: { name: me.name, action: 'declined' } })
   }
   lease.markModified?.('ending')
   await reply(req, res, lease)
@@ -127,6 +129,7 @@ router.post('/withdraw', async (req, res) => {
   e.awaiting = undefined
   log(lease, { by: role, name: me.name, action: 'withdrawn' })
   lease.markModified?.('ending')
+  await notify({ userId: role === 'landlord' ? lease.tenantId : lease.landlordId, role: other(role), kind: 'ending_withdrawn', lease, data: { name: me.name }, link: leaseLink(lease, other(role)) })
   await reply(req, res, lease)
 })
 
@@ -154,7 +157,7 @@ router.post('/notice', validate({ body: z.object({
   lease.markModified?.('ending')
   log(lease, { by: role, name: me.name, action: 'notice', date: req.body.date, note: req.body.reason })
   await finish(lease, req.body.date)
-  await tellOther(lease, role, `${me.name} gave notice to end the lease`, `${me.name} gave notice. The lease ends on ${fmt(req.body.date)}.\nReason: ${req.body.reason}`)
+  await tellOther(lease, role, `${me.name} gave notice to end the lease`, `${me.name} gave notice. The lease ends on ${fmt(req.body.date)}.\nReason: ${req.body.reason}`, { kind: 'ending_notice', data: { name: me.name, date: fmt(req.body.date) } })
   await reply(req, res, lease)
 })
 

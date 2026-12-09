@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import i18n from '../i18n'
 import { api, apiEnabled, refreshSession, setAccessToken } from '../lib/api'
 import { adaptUser } from '../lib/adapt'
+import { listNotifications, markAllNotificationsRead, markNotificationRead } from '../lib/notifications'
 
 // Holds the signed-in user and the current mode (landlord or tenant).
 // One account can be both, so the mode is just a view switch.
@@ -15,11 +17,26 @@ export function AppProvider({ children }) {
   // 'loading' while we check for an existing session on first load
   const [session, setSession] = useState(apiEnabled ? 'loading' : 'ready')
   const [toast, setToast] = useState(null)
-  // Unread notifications. The prototype shows two sample ones; a real account starts at zero
-  // until the notifications module is connected. Opening one marks it read and the count goes down.
+  // Notifications. The prototype shows sample ones (the page holds them); a real account loads its own
+  // from the API, refreshed on every page change and every minute while the tab is open.
+  const [notifs, setNotifs] = useState([])
   const [unreadIds, setUnreadIds] = useState(apiEnabled ? [] : ['n1', 'n2'])
-  const markRead = useCallback((id) => setUnreadIds((ids) => ids.filter((x) => x !== id)), [])
-  const markAllRead = useCallback(() => setUnreadIds([]), [])
+  const refreshNotifications = useCallback(async () => {
+    if (!apiEnabled) return
+    try {
+      const { notifications } = await listNotifications()
+      setNotifs(notifications)
+      setUnreadIds(notifications.filter((n) => !n.read).map((n) => n.id))
+    } catch { /* keep what we have; the next refresh tries again */ }
+  }, [])
+  const markRead = useCallback((id) => {
+    setUnreadIds((ids) => ids.filter((x) => x !== id))
+    if (apiEnabled) markNotificationRead(id).catch(() => {})
+  }, [])
+  const markAllRead = useCallback(() => {
+    setUnreadIds([])
+    if (apiEnabled) markAllNotificationsRead().catch(() => {})
+  }, [])
   const notify = (message) => {
     setToast(message)
     window.clearTimeout(notify.t)
@@ -39,6 +56,17 @@ export function AppProvider({ children }) {
     setUser(apiEnabled ? null : SAMPLE_USER)
   }, [])
 
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!apiEnabled || !user) { setNotifs([]); setUnreadIds(apiEnabled ? [] : ['n1', 'n2']); return }
+    refreshNotifications()
+  }, [user?.email, pathname, refreshNotifications]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!apiEnabled || !user) return
+    const id = window.setInterval(() => { if (document.visibilityState === 'visible') refreshNotifications() }, 60000)
+    return () => window.clearInterval(id)
+  }, [user, refreshNotifications])
+
   // Stay logged in across reloads: the refresh cookie gives us a new access token
   useEffect(() => {
     if (!apiEnabled) return
@@ -46,7 +74,7 @@ export function AppProvider({ children }) {
   }, [signIn])
 
   return (
-    <AppContext.Provider value={{ mode, setMode, user, setUser: (u) => setUser(adaptUser(u)), signIn, signOut, session, toast, notify, clearToast: () => setToast(null), unread: unreadIds.length, unreadIds, markRead, markAllRead }}>
+    <AppContext.Provider value={{ mode, setMode, user, setUser: (u) => setUser(adaptUser(u)), signIn, signOut, session, toast, notify, clearToast: () => setToast(null), unread: unreadIds.length, unreadIds, markRead, markAllRead, notifs, refreshNotifications }}>
       {children}
     </AppContext.Provider>
   )

@@ -138,6 +138,18 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await page.waitForURL(/\/tenant$/)
     await expectText(page, 'Flat 21')
   })
+  await step('Tenant has a real notification about the invite, and opening it clears the count', async () => {
+    await page.getByRole('link', { name: /Open notifications, 1 unread/ }).waitFor()
+    await page.goto(APP + '/notifications')
+    await expectText(page, 'Noor Hasan invited you to a lease')
+    await expectText(page, 'You have 1 new notification')
+    await page.getByRole('link', { name: 'Open: Noor Hasan invited you to a lease' }).click()
+    await page.waitForURL(/\/tenant\/invite\?lease=/)
+    await expectText(page, 'Residential lease agreement')
+    await page.goto(APP + '/tenant')
+    await page.getByRole('link', { name: 'Open notifications', exact: true }).waitFor()
+    await page.getByRole('link', { name: /Flat 21/ }).waitFor()
+  })
   await step('Tenant reads the contract and signs it', async () => {
     await page.getByRole('link', { name: /Flat 21/ }).click()
     await expectText(page, 'Residential lease agreement')
@@ -188,6 +200,14 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await page.waitForURL(/\/landlord$/)
     await expectText(page, '1 active lease')
     await expectText(page, 'Sara Ahmed')
+  })
+  await step('Landlord is notified that the tenant signed, and mark all as read works', async () => {
+    await page.goto(APP + '/notifications')
+    await expectText(page, 'Sara Ahmed signed the lease')
+    await page.getByRole('button', { name: 'Mark all as read' }).click()
+    await expectText(page, "You're all caught up")
+    await page.reload()
+    await expectText(page, "You're all caught up")
   })
   await step('Landlord opens the signed contract and can message the tenant on WhatsApp', async () => {
     await page.goto(APP + '/landlord/properties')

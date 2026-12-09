@@ -403,7 +403,69 @@
     "n5": "December rent is due in 3 days",
     "n5Sub": "BHD 300, due 1 Jan",
     "emptyTitle": "No notifications yet",
-    "emptyText": "Payments, receipts and repair updates will show up here."
+    "emptyText": "Payments, receipts and repair updates will show up here.",
+    "k": {
+      "invite_received": {
+        "title": "{{name}} invited you to a lease",
+        "sub": "Read and sign the contract"
+      },
+      "invite_accepted": {
+        "title": "{{name}} signed the lease",
+        "sub": "The lease is active now"
+      },
+      "invite_declined": {
+        "title": "{{name}} declined your invite",
+        "sub": "You can invite someone else"
+      },
+      "ending_requested": {
+        "title": "{{name}} asked to end the lease early",
+        "sub": "Proposed end date: {{date}}"
+      },
+      "ending_agreed": {
+        "title": "{{name}} agreed to end the lease",
+        "sub": "The lease ends on {{date}}"
+      },
+      "ending_countered": {
+        "title": "{{name}} suggested another end date",
+        "sub": "New date: {{date}}"
+      },
+      "ending_declined": {
+        "title": "{{name}} declined to end the lease early",
+        "sub": "The lease continues"
+      },
+      "ending_withdrawn": {
+        "title": "{{name}} withdrew the request to end the lease",
+        "sub": "The lease continues"
+      },
+      "ending_notice": {
+        "title": "{{name}} gave notice to end the lease",
+        "sub": "The lease ends on {{date}}"
+      },
+      "rent_due": {
+        "title": "Rent is due soon",
+        "sub": "BHD {{amount}}, due {{date}}"
+      },
+      "rent_proof_uploaded": {
+        "title": "{{name}} uploaded payment proof",
+        "sub": "Rent for {{month}}"
+      },
+      "rent_confirmed": {
+        "title": "Your payment was confirmed",
+        "sub": "Rent for {{month}}, receipt ready"
+      },
+      "rent_rejected": {
+        "title": "Your payment proof was rejected",
+        "sub": "{{reason}}"
+      },
+      "request_new": {
+        "title": "New repair request",
+        "sub": "{{title}}"
+      },
+      "request_updated": {
+        "title": "Your repair request was updated",
+        "sub": "{{title}}"
+      }
+    }
   },
   "notFound": {
     "title": "Page not found",

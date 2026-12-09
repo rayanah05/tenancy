@@ -14,6 +14,7 @@ const File = require('../models/File')
 const contract = require('../lib/contract')
 const signing = require('../lib/signature')
 const { emitAsync } = require('../lib/events')
+const { notify, leaseLink } = require('../lib/notify')
 const { ApiError, notFound, forbidden, badRequest } = require('../lib/errors')
 
 const leases = express.Router()
@@ -75,6 +76,8 @@ leases.post('/:id/invite', requireLeaseParty(), async (req, res) => {
   if (req.lease.status !== 'pending') throw new ApiError(409, 'not_pending', 'This invite was already answered')
   const [property, landlord] = await Promise.all([Property.findById(req.lease.propertyId), User.findById(req.userId)])
   const token = await sendInvite(req.lease, property, landlord)
+  const invited = await User.findOne({ email: req.lease.tenantEmail })
+  if (invited) await notify({ userId: invited._id, role: 'tenant', kind: 'invite_received', lease: req.lease, property, data: { name: landlord.name }, link: `/tenant/invite?lease=${req.lease._id}` })
   res.json({ message: `Invite sent again to ${req.lease.tenantEmail}`, inviteUrl: inviteLink(token) })
 })
 
@@ -145,6 +148,7 @@ invites.post('/:token/sign',
     lease.markModified?.('contract')
     await lease.save()
     await emitAsync('lease:accepted', lease) // Shahd's rent module creates the rent months here
+    await notify({ userId: lease.landlordId, role: 'landlord', kind: 'invite_accepted', lease, data: { name: me.name }, link: leaseLink(lease, 'landlord') })
     res.json({ lease: await details(lease) })
   })
 
@@ -156,6 +160,8 @@ invites.post('/:token/decline', tokenParams, async (req, res) => {
   lease.respondedAt = new Date()
   lease.inviteTokenHash = undefined
   await lease.save()
+  const me = await User.findById(req.userId)
+  await notify({ userId: lease.landlordId, role: 'landlord', kind: 'invite_declined', lease, data: { name: me ? me.name : '' }, link: leaseLink(lease, 'landlord') })
   res.json({ lease: await details(lease) })
 })
 

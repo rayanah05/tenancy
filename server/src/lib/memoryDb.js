@@ -7,6 +7,7 @@ const MODELS = {
   Property: [{ type: 'flat', bedrooms: 1, photoUrl: '' }, []],
   Lease: [{ status: 'pending', tenantPhone: '' }, []],
   File: [{}, []],
+  Notification: [{ readAt: null, data: {}, link: '', propertyName: '' }, []],
 }
 
 function useMemoryModels() {
