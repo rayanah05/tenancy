@@ -18,7 +18,7 @@ const newestFirst = (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
 
 // The same lists as in models/Request.js (the in-memory test models don't carry extra exports)
 const CATEGORIES = ['plumbing', 'electrical', 'ac', 'appliance', 'other']
-const STATUSES = ['new', 'inProgress', 'fixed']
+const STATUSES = ['new', 'accepted', 'inProgress', 'fixed']
 
 // /api/leases/:id/requests — the requests on one lease
 const byLease = express.Router({ mergeParams: true })

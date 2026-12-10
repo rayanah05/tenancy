@@ -4,7 +4,7 @@ const mongoose = require('mongoose')
 const { ObjectId } = mongoose.Schema.Types
 
 const CATEGORIES = ['plumbing', 'electrical', 'ac', 'appliance', 'other']
-const STATUSES = ['new', 'inProgress', 'fixed']
+const STATUSES = ['new', 'accepted', 'inProgress', 'fixed']
 
 const schema = new mongoose.Schema({
   leaseId: { type: ObjectId, ref: 'Lease', required: true },
