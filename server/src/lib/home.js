@@ -1,5 +1,6 @@
-// Extra home-screen data (FR-11): this month's rent, what needs the landlord, leases ending soon,
+﻿// Extra home-screen data (FR-11): this month's rent, what needs the landlord, leases ending soon,
 // and the tenant's on-time record. Added to /api/dashboard with addContributor, like rent and repairs.
+// Also leaseExtras(): the rent status and open repairs shown on a landlord's property card.
 const RentMonth = require('../models/RentMonth')
 const Request = require('../models/Request')
 const Lease = require('../models/Lease')
@@ -76,3 +77,20 @@ addContributor('tenant', async ({ userId }) => {
     endingSoon: endingSoon(leases, now, nameOf, () => '/tenant/lease'),
   }
 })
+
+// The rent status and open repairs of one lease, for the landlord's property card.
+// The worst rent state wins, so a problem shows first: late, then proof waiting, then rejected,
+// then this month's rent (paid or due). No months yet: no rent status, the card shows the lease state.
+async function leaseExtras(leaseId, now = clock.now()) {
+  const [months, requests] = await Promise.all([RentMonth.find({ leaseId }), Request.find({ leaseId })])
+  const states = months.map((m) => m.currentStatus(now))
+  const current = months.find((m) => m.month === new Date(now).toISOString().slice(0, 7))
+  let rentStatus
+  if (states.includes('late')) rentStatus = 'late'
+  else if (states.includes('proofUploaded')) rentStatus = 'proofUploaded'
+  else if (states.includes('rejected')) rentStatus = 'rejected'
+  else if (current) rentStatus = current.status === 'paid' ? 'paid' : 'due'
+  return { rentStatus, openRequests: requests.filter((r) => r.status !== 'fixed').length }
+}
+
+module.exports = { leaseExtras }

@@ -15,6 +15,7 @@ const File = require('../models/File')
 const upload = require('../middleware/upload')
 const contract = require('../lib/contract')
 const signing = require('../lib/signature')
+const { leaseExtras } = require('../lib/home')
 
 router.use(requireAuth)
 
@@ -37,7 +38,9 @@ async function withLease(property) {
   const lease = currentLease(leases)
   let tenant = null
   if (lease && lease.tenantId) tenant = await User.findById(lease.tenantId)
-  return { ...property.toPublic(), lease: lease ? { ...lease.toPublic(), tenantName: tenant?.name || null, tenantPhone: tenant?.phone || lease.tenantPhone || '' } : null }
+  // Shahd's rent and repairs: the rent status and open repairs, for an active lease
+  const extras = lease && lease.currentStatus() === 'active' ? await leaseExtras(lease._id) : {}
+  return { ...property.toPublic(), lease: lease ? { ...lease.toPublic(), tenantName: tenant?.name || null, tenantPhone: tenant?.phone || lease.tenantPhone || '', ...extras } : null }
 }
 
 // GET /api/properties

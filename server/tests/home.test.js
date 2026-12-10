@@ -121,3 +121,24 @@ describe('tenant home', () => {
     expect((await tenantHome()).onTime).toEqual({ paid: 2, onTime: 1 })
   })
 })
+
+
+describe('property card', () => {
+  test('the lease on a property shows its rent status and open repairs', async () => {
+    const card = async () => (await request(app).get(`/api/properties/${propertyId}`).set(khalid.auth).expect(200)).body.property.lease
+    const m = await monthRow(thisMonth)
+    m.dueDate = new Date(now.getTime() + 5 * DAY) // due soon, not late
+    await m.save()
+    expect(await card()).toMatchObject({ rentStatus: 'due', openRequests: 0 })
+
+    await pay(m._id)
+    expect((await card()).rentStatus).toBe('proofUploaded')
+    await confirm(m._id)
+    expect((await card()).rentStatus).toBe('paid')
+
+    await request(app).post(`/api/leases/${leaseId}/requests`).set(sara.auth)
+      .field('title', 'Kitchen tap is leaking').field('category', 'plumbing')
+      .attach('photo', JPEG, { filename: 'tap.jpg', contentType: 'image/jpeg' }).expect(201)
+    expect((await card()).openRequests).toBe(1)
+  })
+})
