@@ -25,9 +25,11 @@ export function ReceiptCertificate({ r }) {
   ]
   return (
     <article dir="ltr" className="receipt-doc rounded-[4px] border-[3px] border-double border-brand-600 bg-white p-4 font-serif text-ink sm:p-5 print:p-8">
-      <header className="flex flex-col items-center text-center">
+           <header className="flex flex-col items-center text-center">
         <Wordmark className="text-[21px] print:text-[24px]" />
-        <p className="mt-1 text-[10px] tracking-[0.25em] text-brand-700">KINGDOM OF BAHRAIN<span lang="ar" className="ms-3 font-naskh text-[12px] tracking-normal">مملكة البحرين</span></p>
+        {/* The country in English, with the Arabic name under it */}
+        <p className="mt-1 text-[10px] tracking-[0.25em] text-brand-700">KINGDOM OF BAHRAIN</p>
+        <p lang="ar" dir="rtl" className="font-naskh text-[12px] leading-snug text-brand-700">مملكة البحرين</p>
         <h2 className="mt-2 text-[18px] font-bold uppercase tracking-wide print:text-[22px]">{en('receipts.docTitle')}</h2>
         <p lang="ar" dir="rtl" className="font-naskh text-[18px] font-bold leading-snug print:text-[22px]">{ar('receipts.docTitle')}</p>
         <span className="mt-1 h-0.5 w-28 bg-brand-600" aria-hidden="true" />
