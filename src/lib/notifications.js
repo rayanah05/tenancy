@@ -32,12 +32,15 @@ function when(iso, lang) {
 // A date sent as YYYY-MM-DD reads as "1 Feb 2027"
 const niceDate = (s, lang) => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? new Date(`${s}T00:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : s)
 
+// A month sent as YYYY-MM reads as "November 2026"
+const niceMonth = (s, lang) => (/^\d{4}-\d{2}$/.test(s || '') ? new Date(`${s}-01T00:00:00`).toLocaleDateString(lang, { month: 'long', year: 'numeric' }) : s)
+
 export function shape(n, lang) {
   const [icon, action] = LOOK[n.kind] || ['bell']
   const text = n.kind === 'ending_answered' ? `ending_${n.data.action}` : n.kind
   return {
     key: n.id, role: n.role, to: n.link || (n.role === 'landlord' ? '/landlord' : '/tenant'), icon, action,
-    text, values: { ...n.data, date: niceDate(n.data.date, lang) }, property: n.propertyName, read: n.read,
+    text, values: { ...n.data, date: niceDate(n.data.date, lang), month: niceMonth(n.data.month, lang) }, property: n.propertyName, read: n.read,
     ...when(n.createdAt, lang),
   }
 }
