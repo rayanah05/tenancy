@@ -299,6 +299,7 @@
     "landlordReply": "Landlord's reply",
     "noReply": "No reply yet.",
         "empty": "No repair requests yet.",
+    "errUpdate": "Change the status or write a reply.",
     "progress": "Progress",
     "statusHelp": "Submitted → Accepted → In progress → Fixed. The tenant is notified at each step."
   },

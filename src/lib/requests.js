@@ -1,4 +1,4 @@
-// Repair requests from the API (live mode). In prototype mode the screens use the sample list in data/mock.js.
+﻿// Repair requests from the API (live mode). In prototype mode the screens use the sample list in data/mock.js.
 import { api } from './api'
 import { fmtDate } from './tenant'
 
@@ -29,7 +29,8 @@ export function toRequest(r, lang) {
     const h = (r.history || []).find((x) => x.status === status)
     return h ? fmtDate(h.at, lang) : ''
   }
-  const started = at('inProgress') || at('fixed')
+  const fixed = at('fixed')
+  const working = at('inProgress') || fixed
   return {
     id: r.id,
     title: r.title,
@@ -39,7 +40,7 @@ export function toRequest(r, lang) {
     reply: r.reply || '',
     by: r.history?.[0]?.name || '',
     date: fmtDate(r.createdAt, lang),
-    // Submitted, accepted, in progress, fixed. Starting work counts as accepting it.
-    stepDates: [fmtDate(r.createdAt, lang), started, started, at('fixed')],
+    // Submitted, accepted, in progress, fixed. A step the landlord skipped takes the date of the next one.
+    stepDates: [fmtDate(r.createdAt, lang), at('accepted') || working, working, fixed],
   }
 }
