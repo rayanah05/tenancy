@@ -29,6 +29,8 @@ function createApp() {
   app.use('/api/leases/:id/rent', require('./routes/rent'))
   app.use('/api/leases/:id/requests', require('./routes/requests').byLease)
    app.use('/api/requests', require('./routes/requests').requests)
+     require('./lib/rent') // listens for 'lease:accepted' and creates the rent months
+  require('./lib/home') // extra home-screen data: this month's rent, actions, leases ending soon, on-time record
   app.use('/api/leases/:id/receipts', require('./routes/receipts').byLease)
   app.use('/api/receipts', require('./routes/receipts').receipts)
   app.use('/api/leases', require('./routes/leases').leases)
