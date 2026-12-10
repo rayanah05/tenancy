@@ -5,6 +5,7 @@ const Notification = require('../models/Notification')
 const requireAuth = require('../middleware/requireAuth')
 const validate = require('../middleware/validate')
 const { notFound } = require('../lib/errors')
+const { remindDue } = require('../lib/rent')
 
 router.use(requireAuth)
 
@@ -19,6 +20,8 @@ async function mine(userId, role) {
 
 // GET /api/notifications?role= — newest first, and how many are unread
 router.get('/', validate({ query: roleQuery }), async (req, res) => {
+    // Make any 'rent due soon' reminders first; a failure here must not stop the list
+  await remindDue(req.userId).catch((err) => console.error('Could not make rent reminders:', err.message))
   const list = await mine(req.userId, req.valid.query.role)
   res.json({ notifications: list.slice(0, LIMIT).map((n) => n.toPublic()), unread: list.filter((n) => !n.readAt).length })
 })

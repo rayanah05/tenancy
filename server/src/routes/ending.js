@@ -15,6 +15,7 @@ const mailer = require('../lib/mailer')
 const { notify, leaseLink } = require('../lib/notify')
 const { ApiError, badRequest } = require('../lib/errors')
 const clock = require('../lib/clock')
+const { emitAsync } = require('../lib/events')
 
 router.use(requireAuth, requireLeaseParty())
 
@@ -60,6 +61,8 @@ function log(lease, entry) {
 async function finish(lease, date) {
   lease.originalEnd = lease.originalEnd || lease.end
   lease.end = date
+  await lease.save()
+  await emitAsync('lease:ended', { lease, end: date }) // the rent module removes months after the new end
 }
 
 const reply = async (req, res, lease) => {
