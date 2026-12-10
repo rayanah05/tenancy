@@ -671,6 +671,17 @@
     "signed": "Signed on",
     "open": "Open the contract check page"
   },
+    "home": {
+    "thisMonth": "Rent this month",
+    "collectedOf": "{{collected}} of {{expected}} collected",
+    "noRent": "No rent is due this month.",
+    "allPaid": "Everyone has paid this month.",
+    "endingSoon": "Leases ending soon",
+    "endsOn": "Ends on {{date}}",
+    "endingHint": "Talk to your tenant about renewing before then.",
+    "yourEnding": "Your lease ends on {{date}}",
+    "yourEndingHint": "Talk to your landlord if you want to renew."
+  },
   "greet": {
     "morning": "Good morning",
     "afternoon": "Good afternoon",
