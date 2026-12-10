@@ -111,9 +111,10 @@ export function FileField({ label, error, required, file, onChange, accept = 'im
         <span className="font-semibold text-brand-700">{file ? t('common.chosen', { name: file }) : t('common.addPhoto')}</span>
         <span className="text-xs text-ink-muted">{t('common.photoTypes')}</span>
       </label>
+            {/* onChange(name, file): the name for the screen, the file itself for uploading */}
       <input id={id} type="file" accept={accept} className="sr-only" aria-labelledby={`${id}-l`}
         aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-err` : undefined}
-        onChange={(e) => onChange(e.target.files?.[0]?.name || '')} />
+        onChange={(e) => onChange(e.target.files?.[0]?.name || '', e.target.files?.[0] || null)} />
       {error && <FieldError id={`${id}-err`}>{error}</FieldError>}
     </div>
   )

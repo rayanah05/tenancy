@@ -316,6 +316,8 @@
     "submitProof": "Submit proof",
     "errDate": "Enter the date you paid.",
     "errFile": "Upload a screenshot or PDF of the transfer.",
+    "allPaid": "You're all paid up",
+    "allPaidText": "There's no rent to pay right now.",
     "submittedTitle": "Proof submitted",
     "submittedText": "Your landlord will check it. The month shows Pending until then.",
     "backDashboard": "Back to dashboard",

@@ -1,5 +1,6 @@
-// Rent schedule helpers: one row per month of the lease, with its status.
-// In prototype mode the rows come from sampleSchedule(); in live mode the API sends the same shape.
+// Rent: one row per month of the lease, with its status.
+// In prototype mode the rows come from sampleSchedule(); in live mode they come from the API (see toRow).
+import { api } from './api'
 
 const TODAY = new Date('2026-12-09T00:00:00Z')
 const DAY = 24 * 60 * 60 * 1000
@@ -42,3 +43,41 @@ const loc = (lang) => (lang === 'ar' ? 'ar-BH' : 'en-GB')
 const tidy = (s) => s.replace(/\bSept\b/, 'Sep')
 export const monthLabel = (m, lang, style = 'long') => tidy(new Date(`${m}-01T00:00:00Z`).toLocaleDateString(loc(lang), { month: style, year: style === 'long' ? 'numeric' : undefined, timeZone: 'UTC' }))
 export const dayLabel = (d, lang) => tidy(new Date(`${d}T00:00:00Z`).toLocaleDateString(loc(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' }))
+
+/* ---------- Live API ---------- */
+
+// Months newest first, plus { nextDue, nextAmount, toReview }
+export const getRent = (leaseId) => api(`/api/leases/${leaseId}/rent`)
+
+// The tenant uploads proof: the date paid (YYYY-MM-DD), an optional reference, and the file itself
+export function uploadProof(leaseId, monthId, { date, ref, blob }) {
+  const body = new FormData()
+  body.append('paidOn', date)
+  body.append('reference', ref || '')
+  body.append('proof', blob)
+  return api(`/api/leases/${leaseId}/rent/${monthId}/proof`, { method: 'POST', body })
+}
+
+export const confirmRent = (leaseId, monthId) => api(`/api/leases/${leaseId}/rent/${monthId}/confirm`, { method: 'POST' })
+export const rejectRent = (leaseId, monthId, reason) => api(`/api/leases/${leaseId}/rent/${monthId}/reject`, { method: 'POST', body: { reason } })
+export const proofPath = (leaseId, monthId) => `/api/leases/${leaseId}/rent/${monthId}/proof`
+
+// A month from the API, in the same shape as sampleSchedule() rows, so the screens draw both the same way
+const isoDay = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null)
+export function toRow(m) {
+  const paidOn = m.proof ? isoDay(m.proof.paidOn) : null
+  return {
+    id: m.id,
+    month: m.month,
+    amount: m.amount,
+    due: isoDay(m.dueDate),
+    status: m.status === 'proofUploaded' ? 'review' : m.status,
+    days: m.daysLate,
+    paidOn,
+    uploaded: m.proof ? isoDay(m.proof.uploadedAt) : null,
+    reference: m.proof ? m.proof.reference : '',
+    reason: m.rejectReason || '',
+    lateBy: m.paidLate && paidOn ? Math.max(1, Math.round((new Date(paidOn) - new Date(m.dueDate)) / DAY)) : 0,
+    receiptId: m.receiptId,
+  }
+}
