@@ -298,6 +298,7 @@
     "sent": "Request sent. Your landlord has been notified.",
     "landlordReply": "Landlord's reply",
     "noReply": "No reply yet.",
+        "empty": "No repair requests yet.",
     "progress": "Progress",
     "statusHelp": "Submitted → Accepted → In progress → Fixed. The tenant is notified at each step."
   },
