@@ -5,7 +5,7 @@ process.env.TENANCY_MEMORY_DB = '1'
 const bcrypt = require('bcryptjs')
 const { useMemoryModels } = require('./lib/memoryDb')
 
-const { User, Property, Lease } = useMemoryModels()
+const { User, Property, Lease, RentMonth } = useMemoryModels()
 const { createApp } = require('./app')
 const { port } = require('./config')
 
@@ -27,10 +27,25 @@ async function seed() {
     if (signedByTenant) Object.assign(lease.contract, { tenantSignedName: sara.name, tenantSignedAt: new Date('2025-12-20') })
     return lease.save()
   }
-  await withContract(new Lease({ propertyId: flat12._id, landlordId: khalid._id, tenantId: sara._id, tenantEmail: sara.email, tenantPhone: sara.phone,
+  const flat12Lease = await withContract(new Lease({ propertyId: flat12._id, landlordId: khalid._id, tenantId: sara._id, tenantEmail: sara.email, tenantPhone: sara.phone,
     start: new Date('2026-01-01'), end: new Date('2026-12-31'), rent: 300, dueDay: 1, status: 'active', respondedAt: new Date('2025-12-20') }), flat12, true)
   await withContract(new Lease({ propertyId: villa2._id, landlordId: khalid._id, tenantEmail: 'mona@demo.bh', tenantPhone: '+973 3666 7777',
     start: new Date('2027-01-01'), end: new Date('2027-12-31'), rent: 450, dueDay: 5, status: 'pending' }), villa2, false)
+
+  // Flat 12's rent months, made the same way signing makes them.
+  // January to October are paid, with receipts 0001 to 0010; later months are still open.
+  const { createMonths } = require('./lib/rent')
+  const { issueReceipt } = require('./lib/receipts')
+  await createMonths(flat12Lease)
+  const months = (await RentMonth.find({ leaseId: flat12Lease._id })).sort((a, b) => a.month.localeCompare(b.month))
+  for (const m of months.filter((x) => x.month <= '2026-10')) {
+    m.proof = { paidOn: m.dueDate, reference: '', uploadedAt: m.dueDate }
+    m.status = 'paid'
+    m.reviewedAt = m.dueDate
+    const receipt = await issueReceipt(m, flat12Lease)
+    m.receiptId = receipt._id
+    await m.save()
+  }
 }
 
 seed().then(() => {
@@ -38,7 +53,7 @@ seed().then(() => {
     console.log(`\nTenancy API demo (in-memory data) on http://localhost:${port}`)
     console.log('Sample accounts, password tenancy123:')
     console.log('  khalid@demo.bh  landlord of Flat 12, Villa 2 and Flat 4')
-    console.log('  sara@demo.bh    tenant of Flat 12')
+    console.log('  sara@demo.bh    tenant of Flat 12 (rent paid January to October)')
     console.log('  mona@demo.bh    invited to Villa 2\n')
   })
 })
