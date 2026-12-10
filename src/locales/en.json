@@ -641,6 +641,8 @@
   },
   "place": {
     "day": "Day {{day}}",
+        "nextDue": "Next rent",
+    "nothingDue": "Nothing due",
     "due": "Due",
     "home": "Home",
     "back": "Back",
