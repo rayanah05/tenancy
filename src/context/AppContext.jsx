@@ -57,8 +57,10 @@ export function AppProvider({ children }) {
   }, [])
 
   const { pathname } = useLocation()
-  useEffect(() => {
-    if (!apiEnabled || !user) { setNotifs([]); setUnreadIds(apiEnabled ? [] : ['n1', 'n2']); return }
+   useEffect(() => {
+    // The prototype keeps its sample unread count while you move between pages
+    if (!apiEnabled) return
+    if (!user) { setNotifs([]); setUnreadIds([]); return }
     refreshNotifications()
   }, [user?.email, pathname, refreshNotifications]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
