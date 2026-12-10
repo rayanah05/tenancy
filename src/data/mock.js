@@ -14,10 +14,10 @@ export const months = [
 ]
 
 export const receipts = [
-  { no: '0011', month: 'October 2026', amount: 300 },
-  { no: '0010', month: 'September 2026', amount: 300 },
-  { no: '0009', month: 'August 2026', amount: 300 },
-  { no: '0008', month: 'July 2026', amount: 300 },
+  { no: '0011', paidOn: '2 Oct 2026', month: 'October 2026', amount: 300 },
+  { no: '0010', paidOn: '4 Sep 2026', month: 'September 2026', amount: 300 },
+  { no: '0009', paidOn: '2 Aug 2026', month: 'August 2026', amount: 300 },
+  { no: '0008', paidOn: '1 Jul 2026', month: 'July 2026', amount: 300 },
 ]
 
 export const requests = [

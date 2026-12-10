@@ -213,7 +213,43 @@
     "confirmed": "Payment confirmed. A receipt was created.",
     "rejectedMsg": "Payment rejected. The tenant has been told why.",
     "months": "Months",
-    "noneToReview": "Nothing to review right now."
+    "noneToReview": "Nothing to review right now.",
+    "collected": "Collected so far",
+    "waiting": "Waiting review",
+    "lateCount": "Late",
+    "calendar": "Rent calendar",
+    "review": "Review",
+    "remind": "Remind",
+    "receipt": "Receipt",
+    "reminded": "Reminder sent to {{name}}",
+    "showAll": "Show all {{count}} months",
+    "showLess": "Show fewer months",
+    "paidOn": "paid {{date}}",
+    "paidLate": "paid {{date}}, {{days}} days late",
+    "dueOn": "due {{date}}",
+    "proofOn": "proof uploaded {{date}}",
+    "rejectedBecause": "rejected: {{reason}}",
+    "lateDays_one": "Late, {{count}} day",
+    "lateDays_other": "Late, {{count}} days",
+    "reviewTitle": "Review {{month}}",
+    "reference": "Reference",
+    "paidOnLabel": "Paid on",
+    "reasonIfReject": "Reason, only if you reject",
+    "state": {
+      "paid": "Paid",
+      "review": "Waiting review",
+      "late": "Late",
+      "rejected": "Rejected",
+      "due": "Due",
+      "upcoming": "Upcoming"
+    },
+    "short": {
+      "paid": "Paid",
+      "review": "Review",
+      "late": "Late",
+      "rejected": "Rejected",
+      "due": "Due"
+    }
   },
   "receipts": {
     "title": "Receipts",
@@ -222,7 +258,13 @@
     "statementText": "Every payment for this lease in one PDF.",
     "downloadStatement": "Download statement",
     "downloadAll": "Download all receipts",
-    "empty": "Receipts appear here after a payment is confirmed."
+    "empty": "Receipts appear here after a payment is confirmed.",
+    "property": "Property",
+    "month": "Month",
+    "from": "Paid by",
+    "to": "Received by",
+    "view": "View",
+    "confirmedBy": "Confirmed by {{name}}"
   },
   "requests": {
     "title": "Maintenance requests",

@@ -229,7 +229,47 @@
     "confirmed": "تم تأكيد الدفعة وإنشاء إيصال.",
     "rejectedMsg": "تم رفض الدفعة وإبلاغ المستأجر بالسبب.",
     "months": "الأشهر",
-    "noneToReview": "لا يوجد ما يحتاج إلى مراجعة الآن."
+    "noneToReview": "لا يوجد ما يحتاج إلى مراجعة الآن.",
+    "collected": "المحصّل حتى الآن",
+    "waiting": "بانتظار المراجعة",
+    "lateCount": "متأخر",
+    "calendar": "تقويم الإيجار",
+    "review": "مراجعة",
+    "remind": "تذكير",
+    "receipt": "الإيصال",
+    "reminded": "تم إرسال تذكير إلى {{name}}",
+    "showAll": "عرض كل الأشهر ({{count}})",
+    "showLess": "عرض أشهر أقل",
+    "paidOn": "دُفع {{date}}",
+    "paidLate": "دُفع {{date}}، متأخر {{days}} أيام",
+    "dueOn": "مستحق {{date}}",
+    "proofOn": "رُفع الإثبات {{date}}",
+    "rejectedBecause": "مرفوض: {{reason}}",
+    "lateDays_zero": "متأخر {{count}} يوم",
+    "lateDays_one": "متأخر يوماً واحداً",
+    "lateDays_two": "متأخر يومين",
+    "lateDays_few": "متأخر {{count}} أيام",
+    "lateDays_many": "متأخر {{count}} يوماً",
+    "lateDays_other": "متأخر {{count}} يوم",
+    "reviewTitle": "مراجعة {{month}}",
+    "reference": "رقم المرجع",
+    "paidOnLabel": "تاريخ الدفع",
+    "reasonIfReject": "السبب، فقط في حال الرفض",
+    "state": {
+      "paid": "مدفوع",
+      "review": "بانتظار المراجعة",
+      "late": "متأخر",
+      "rejected": "مرفوض",
+      "due": "مستحق",
+      "upcoming": "قادم"
+    },
+    "short": {
+      "paid": "مدفوع",
+      "review": "مراجعة",
+      "late": "متأخر",
+      "rejected": "مرفوض",
+      "due": "مستحق"
+    }
   },
   "receipts": {
     "title": "الإيصالات",
@@ -238,7 +278,13 @@
     "statementText": "كل دفعات هذا العقد في ملف PDF واحد.",
     "downloadStatement": "تنزيل الكشف",
     "downloadAll": "تنزيل كل الإيصالات",
-    "empty": "تظهر الإيصالات هنا بعد تأكيد الدفع."
+    "empty": "تظهر الإيصالات هنا بعد تأكيد الدفع.",
+    "property": "العقار",
+    "month": "الشهر",
+    "from": "الدافع",
+    "to": "المستلم",
+    "view": "عرض",
+    "confirmedBy": "أكّده {{name}}"
   },
   "requests": {
     "title": "طلبات الصيانة",
