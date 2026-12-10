@@ -44,7 +44,8 @@ schema.methods.currentStatus = function currentStatus(now = clock.now()) {
 
 schema.methods.toPublic = function toPublic(now = clock.now()) {
   const status = this.currentStatus(now)
-  const hasProof = Boolean(this.proof && this.proof.fileId)
+  // A proof counts once there is a file or a payment date (the demo's paid months have a date but no file)
+  const hasProof = Boolean(this.proof && (this.proof.fileId || this.proof.paidOn))
   return {
     id: String(this._id),
     month: this.month,

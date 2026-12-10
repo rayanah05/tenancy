@@ -3,17 +3,33 @@ import { ButtonLink, Card, Icon } from '../../components/ui'
 import { WhatsAppButton } from '../../components/Contract'
 import { useOutletContext } from 'react-router-dom'
 import { useApp } from '../../context/AppContext'
+import { apiEnabled } from '../../lib/api'
+import { getRent } from '../../lib/rent'
+import { fmtDate } from '../../lib/tenant'
+import { useLoad } from '../../lib/useLoad'
 
 export default function LeaseOverview() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { lease: l } = useOutletContext()
   const { notify } = useApp()
+  // Live: the next payment from the server. It loads quietly; the row appears when it arrives.
+  const rent = useLoad(() => (apiEnabled ? getRent(l.id) : null), [l.id])
+  const next = rent.data?.nextDue
+    ? [[t('tenant.nextRentLabel'), `${fmtDate(rent.data.nextDue, i18n.language)}${t('common.sep')}${t('common.bhd', { amount: rent.data.nextAmount })}`]]
+    : []
+  const rows = [
+    ...next,
+    [t('tenant.landlord'), l.landlord],
+    [t('property.monthlyRent'), t('common.bhd', { amount: l.rent })],
+    [t('property.rentDue'), t('property.dueDay', { day: l.dueDay })],
+    [t('property.leasePeriod'), l.period],
+  ]
   return (
     <div className="max-w-2xl">
       <Card className="space-y-4">
         <dl className="divide-y divide-ink-line text-sm">
-          {[[t('tenant.landlord'), l.landlord], [t('property.monthlyRent'), t('common.bhd', { amount: l.rent })], [t('property.rentDue'), t('property.dueDay', { day: l.dueDay })], [t('property.leasePeriod'), l.period]].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-muted">{k}</dt><dd className="text-end font-medium">{v}</dd></div>
           ))}
         </dl>
         {l.hasContract && <ButtonLink to={`/contract/${l.id}`} variant="secondary" full><Icon name="receipt" className="h-4 w-4" />{t('contract.view')}</ButtonLink>}
