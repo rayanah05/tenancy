@@ -107,3 +107,15 @@
 /* Edge adds its own show-password eye; the app already has one */
 input::-ms-reveal,
 input::-ms-clear { display: none; }
+
+/* Printing receipts (Save as PDF): only the receipts are printed; the rest of the app is hidden.
+   The contract's print rules above hide everything that is not .contract, so the receipts are made visible again here. */
+.print-only { display: none; }
+@media print {
+  body.printing { background: #fff; }
+  body.printing > *:not(.print-only) { display: none !important; }
+  body.printing > .print-only { display: block; }
+  body.printing .print-only,
+  body.printing .print-only * { visibility: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.printing .receipt-doc { break-inside: avoid; margin-bottom: 24px; }
+}

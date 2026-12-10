@@ -284,6 +284,11 @@
     "month": "الشهر",
     "from": "الدافع",
     "to": "المستلم",
+        "issuedOn": "تاريخ الإصدار",
+            "docTitle": "إيصال إيجار",
+    "number": "رقم الإيصال",
+    "paidStamp": "مدفوع",
+    "confirmedOn": "تم التأكيد إلكترونياً في {{date}}",
     "view": "عرض",
     "confirmedBy": "أكّده {{name}}"
   },

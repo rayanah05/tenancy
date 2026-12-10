@@ -264,6 +264,11 @@
     "month": "Month",
     "from": "Paid by",
     "to": "Received by",
+    "issuedOn": "Issued on",
+        "docTitle": "Rent receipt",
+    "number": "Receipt number",
+    "paidStamp": "Paid",
+    "confirmedOn": "Confirmed electronically on {{date}}",
     "view": "View",
     "confirmedBy": "Confirmed by {{name}}"
   },
