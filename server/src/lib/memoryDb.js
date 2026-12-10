@@ -8,6 +8,10 @@ const MODELS = {
   Lease: [{ status: 'pending', tenantPhone: '' }, []],
   File: [{}, []],
   Notification: [{ readAt: null, data: {}, link: '', propertyName: '' }, []],
+  RentMonth: [{ status: 'due', rejectReason: '', paidLate: false, proof: null }, []],
+  Receipt: [{ propertyName: '', propertyAddress: '', landlordName: '', tenantName: '' }, []],
+  Counter: [{ seq: 0 }, ['_id']],
+  Request: [{ description: '', status: 'new', history: [] }, []],
 }
 
 function useMemoryModels() {
