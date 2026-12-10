@@ -255,6 +255,7 @@
     "reference": "رقم المرجع",
     "paidOnLabel": "تاريخ الدفع",
     "reasonIfReject": "السبب، فقط في حال الرفض",
+        "viewProof": "عرض الإثبات",
     "state": {
       "paid": "مدفوع",
       "review": "بانتظار المراجعة",

@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../../context/AppContext'
-import { Button, ButtonLink, Dialog, EmptyState, Field, Icon } from '../../components/ui'
-import { dayLabel, monthLabel, rentSummary, sampleSchedule } from '../../lib/rent'
+import { Alert, Button, ButtonLink, Dialog, EmptyState, Field, Icon, LoadState } from '../../components/ui'
+import { apiEnabled, openFile } from '../../lib/api'
+import { confirmRent, dayLabel, getRent, monthLabel, proofPath, rejectRent, rentSummary, sampleSchedule, toRow } from '../../lib/rent'
+import { useLoad } from '../../lib/useLoad'
 
 // Colours for each month state, shared by the calendar and the list badges
 const TONE = {
@@ -22,15 +24,24 @@ export default function PropertyRent() {
   const lang = i18n.language
   const { notify } = useApp()
   const { property: p, base } = useOutletContext()
-  const [rows, setRows] = useState(() => (p.start && p.end ? sampleSchedule(p) : []))
+  const leaseId = p.lease?.id
+  // Live: the months come from the API. Prototype: the sample months, changed in place.
+  const rent = useLoad(() => (apiEnabled && p.tenant && leaseId ? getRent(leaseId) : null), [leaseId])
+  const [sampleRows, setSampleRows] = useState(() => (!apiEnabled && p.start && p.end ? sampleSchedule(p) : []))
   const [selected, setSelected] = useState(null)
   const [showAll, setShowAll] = useState(false)
   const [reviewing, setReviewing] = useState(null)
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
-  const sum = useMemo(() => rentSummary(rows), [rows])
+  const [failed, setFailed] = useState('')
+  const [busy, setBusy] = useState(false)
 
   if (!p.tenant) return <EmptyState icon="cash" title={t('landlord.noTenant')} text={t('property.inviteSent', { email: p.tenantEmail })} />
+  if (apiEnabled && !rent.data) return <LoadState loading={rent.loading} error={rent.error} />
+
+  // Oldest first, like the sample (the API sends newest first)
+  const rows = apiEnabled ? [...rent.data.months].reverse().map(toRow) : sampleRows
+  const sum = rentSummary(rows)
 
   // Newest first in the list: everything up to this month, then the next upcoming one
   const past = rows.filter((r) => r.status !== 'upcoming').reverse()
@@ -49,19 +60,47 @@ export default function PropertyRent() {
     if (!visible.some((r) => r.id === id)) setShowAll(true)
     window.setTimeout(() => document.getElementById(`rent-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50)
   }
-  const update = (id, patch) => setRows((all) => all.map((r) => (r.id === id ? { ...r, ...patch } : r)))
-  const confirm = () => {
-    update(reviewing.id, { status: 'paid', paidOn: reviewing.paidOn, lateBy: 0, receipt: '0012' })
-    setReviewing(null); notify(t('rent.confirmed'))
+  const update = (id, patch) => setSampleRows((all) => all.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  const open = (r) => { setReviewing(r); setReason(''); setError(''); setFailed('') }
+
+  const confirm = async () => {
+    if (!apiEnabled) {
+      update(reviewing.id, { status: 'paid', paidOn: reviewing.paidOn, lateBy: 0, receipt: '0012' })
+      setReviewing(null); notify(t('rent.confirmed')); return
+    }
+    setBusy(true); setFailed('')
+    try {
+      await confirmRent(leaseId, reviewing.id)
+      setReviewing(null); notify(t('rent.confirmed')); rent.reload()
+    } catch (err) {
+      setFailed(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
-  const reject = () => {
+  const reject = async () => {
     if (!reason.trim()) { setError(t('rent.errReason')); return }
-    update(reviewing.id, { status: 'rejected', reason: reason.trim() })
-    setReviewing(null); notify(t('rent.rejectedMsg'))
+    if (!apiEnabled) {
+      update(reviewing.id, { status: 'rejected', reason: reason.trim() })
+      setReviewing(null); notify(t('rent.rejectedMsg')); return
+    }
+    setBusy(true); setFailed('')
+    try {
+      await rejectRent(leaseId, reviewing.id, reason.trim())
+      setReviewing(null); notify(t('rent.rejectedMsg')); rent.reload()
+    } catch (err) {
+      if (err.details?.reason) setError(err.details.reason)
+      else setFailed(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
+  // Opens the tenant's real file in a new tab (live only)
+  const viewProof = () => openFile(proofPath(leaseId, reviewing.id)).catch((err) => setFailed(err.message))
+
   const action = (r) => {
     const m = monthLabel(r.month, lang)
-    if (r.status === 'review') return <Button className="!min-h-[38px] px-4 text-sm" onClick={() => { setReviewing(r); setReason(''); setError('') }} aria-label={`${t('rent.review')}: ${m}`}>{t('rent.review')}</Button>
+    if (r.status === 'review') return <Button className="!min-h-[38px] px-4 text-sm" onClick={() => open(r)} aria-label={`${t('rent.review')}: ${m}`}>{t('rent.review')}</Button>
     if (r.status === 'late') return <Button variant="secondary" className="!min-h-[38px] px-4 text-sm" onClick={() => notify(t('rent.reminded', { name: p.tenant }))} aria-label={`${t('rent.remind')}: ${m}`}>{t('rent.remind')}</Button>
     if (r.status === 'paid') return <ButtonLink variant="ghost" to={`${base}/receipts`} className="!min-h-[38px] px-3 text-sm" aria-label={`${t('rent.receipt')}: ${m}`}><Icon name="receipt" className="h-4 w-4" />{t('rent.receipt')}</ButtonLink>
     return null
@@ -132,22 +171,27 @@ export default function PropertyRent() {
       <Dialog open={!!reviewing} onClose={() => setReviewing(null)} title={reviewing ? t('rent.reviewTitle', { month: monthLabel(reviewing.month, lang) }) : ''}>
         {reviewing && (
           <>
-            <div role="img" aria-label={`${t('rent.proof')}: ${reviewing.proof}`} className="grid h-40 place-items-center rounded-xl border border-dashed border-ink-line bg-ink-soft text-ink-muted">
-              <span className="flex items-center gap-2 text-sm"><Icon name="file" />{reviewing.proof}</span>
-            </div>
+            {failed && <div className="mb-4"><Alert>{failed}</Alert></div>}
+            {apiEnabled ? (
+              <Button variant="secondary" className="w-full" onClick={viewProof}><Icon name="file" className="h-4 w-4" />{t('rent.viewProof')}</Button>
+            ) : (
+              <div role="img" aria-label={`${t('rent.proof')}: ${reviewing.proof}`} className="grid h-40 place-items-center rounded-xl border border-dashed border-ink-line bg-ink-soft text-ink-muted">
+                <span className="flex items-center gap-2 text-sm"><Icon name="file" />{reviewing.proof}</span>
+              </div>
+            )}
             <dl className="mt-4 grid grid-cols-2 gap-y-2 text-sm">
               <dt className="text-ink-muted">{t('property.tenant')}</dt><dd className="text-end font-medium">{p.tenant}</dd>
               <dt className="text-ink-muted">{t('rent.amount')}</dt><dd className="text-end font-medium">{t('common.bhd', { amount: reviewing.amount })}</dd>
               <dt className="text-ink-muted">{t('rent.paidOnLabel')}</dt><dd className="text-end font-medium">{dayLabel(reviewing.paidOn, lang)}</dd>
-              <dt className="text-ink-muted">{t('rent.reference')}</dt><dd className="text-end font-medium" dir="ltr">{reviewing.reference}</dd>
+              {reviewing.reference && <><dt className="text-ink-muted">{t('rent.reference')}</dt><dd className="text-end font-medium" dir="ltr">{reviewing.reference}</dd></>}
             </dl>
             <div className="mt-4">
               <Field as="textarea" rows={2} label={t('rent.reasonIfReject')} placeholder={t('rent.reasonPh')} value={reason}
                 onChange={(e) => { setReason(e.target.value); setError('') }} error={error} />
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <Button variant="secondary" onClick={reject}>{t('common.reject')}</Button>
-              <Button onClick={confirm}>{t('common.confirm')}</Button>
+              <Button variant="secondary" onClick={reject} disabled={busy}>{t('common.reject')}</Button>
+              <Button onClick={confirm} disabled={busy}>{t('common.confirm')}</Button>
             </div>
           </>
         )}

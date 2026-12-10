@@ -235,6 +235,7 @@
     "reference": "Reference",
     "paidOnLabel": "Paid on",
     "reasonIfReject": "Reason, only if you reject",
+        "viewProof": "View proof",
     "state": {
       "paid": "Paid",
       "review": "Waiting review",
