@@ -363,7 +363,10 @@
     "inviteFrom": "من {{name}}",
     "payTo": "حوّل الإيجار إلى",
     "copy": "نسخ الآيبان",
-    "ibanCopied": "تم نسخ الآيبان."
+    "ibanCopied": "تم نسخ الآيبان.",
+    "historyEmptyTitle": "لا توجد دفعات بعد",
+    "historyEmptyNext": "أول إيجار مستحق في {{date}}. ستظهر الأشهر المدفوعة هنا.",
+    "historyEmptyText": "ستظهر الأشهر المدفوعة هنا."
   },
   "settings": {
     "title": "الإعدادات",

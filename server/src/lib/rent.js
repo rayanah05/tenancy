@@ -48,6 +48,19 @@ async function createMonths(lease) {
 
 bus.on('lease:accepted', createMonths)
 
+// Leases signed before rent months existed have none. The first time anyone looks at rent for an
+// active lease with no months, make them, so these leases work like new ones.
+async function ensureMonths(lease) {
+  if (!lease || lease.status !== 'active' || !lease.tenantId) return
+  if (await RentMonth.exists({ leaseId: lease._id })) return
+  await createMonths(lease)
+}
+
+// The same for every active lease of one person (used by the home screens)
+async function ensureMonthsFor(filter) {
+  for (const lease of await Lease.find({ ...filter, status: 'active' })) await ensureMonths(lease)
+}
+
 // Ending early: remove unpaid months that fall due after the new end date.
 // Paid months and months with proof waiting are kept.
 async function removeMonthsAfter({ lease, end }) {
@@ -86,6 +99,7 @@ async function remindDue(userId, now = clock.now()) {
 const round = (n) => Math.round(n * 1000) / 1000 // BHD has 3 decimals (fils)
 
 addContributor('landlord', async ({ userId }) => {
+  await ensureMonthsFor({ landlordId: userId })
   const now = clock.now()
   const thisMonth = new Date(now).toISOString().slice(0, 7)
   const months = await RentMonth.find({ landlordId: userId })
@@ -101,6 +115,7 @@ addContributor('landlord', async ({ userId }) => {
 
 addContributor('tenant', async ({ userId }) => {
   // Opening the dashboard also makes any 'rent due soon' reminders; a failure must not stop the dashboard
+  await ensureMonthsFor({ tenantId: userId })
   await remindDue(userId).catch((err) => console.error('Could not make rent reminders:', err.message))
   const now = clock.now()
   // The oldest month not paid yet (it may have proof waiting)
@@ -114,4 +129,4 @@ addContributor('tenant', async ({ userId }) => {
   }
 })
 
-module.exports = { leaseMonths, dueDateOf, createMonths, removeMonthsAfter, remindDue }
+module.exports = { leaseMonths, dueDateOf, createMonths, ensureMonths, removeMonthsAfter, remindDue }

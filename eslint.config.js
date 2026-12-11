@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'server/node_modules'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -35,5 +35,12 @@ export default [
         { allowConstantExport: true },
       ],
     },
+  },
+  { files: ['*.config.js'], languageOptions: { globals: globals.node } },
+  // The API and the test scripts run in Node (CommonJS), not in the browser
+  {
+    files: ['server/**/*.js', 'tests/**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.jest } },
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
 ]

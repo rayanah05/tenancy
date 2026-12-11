@@ -34,11 +34,11 @@ export function PlaceShell({ title, sub, badge, facts = [], items, menuLabel, ch
             </div>
             {sub && <p dir="auto" className="muted mt-1">{sub}</p>}
             {facts.length > 0 && (
-              <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <dl className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
                 {facts.map((f) => (
                   <div key={f.label} className="fact rounded-[14px] border border-[#DCE4F1] bg-white px-3.5 py-2.5">
                     <dt className="text-xs text-ink-muted">{f.label}</dt>
-                    <dd dir="auto" className="mt-0.5 truncate font-bold">{f.value}</dd>
+                    <dd dir="auto" className="mt-0.5 break-words font-bold leading-snug">{f.value}</dd>
                   </div>
                 ))}
               </dl>

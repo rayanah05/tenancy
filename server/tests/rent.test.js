@@ -55,6 +55,25 @@ describe('rent months', () => {
     expect(months[0].status).toBe('due')
   })
 
+  test('an active lease signed before rent months existed gets its months when rent is first opened', async () => {
+    const leaseId = await signedLease()
+    for (const m of await RentMonth.find({ leaseId })) await m.deleteOne() // like a lease signed before this feature
+    const res = await request(app).get(`/api/leases/${leaseId}/rent`).set(sara.auth).expect(200)
+    expect(res.body.months).toHaveLength(12)
+    expect(new Date(res.body.nextDue).toISOString().slice(0, 10)).toBe('2027-01-05')
+    // Opening it again adds nothing
+    await request(app).get(`/api/leases/${leaseId}/rent`).set(khalid.auth).expect(200)
+    expect(await monthsOf(leaseId)).toHaveLength(12)
+  })
+
+  test('the tenant home screen also fills in missing months', async () => {
+    const leaseId = await signedLease()
+    for (const m of await RentMonth.find({ leaseId })) await m.deleteOne()
+    const res = await request(app).get('/api/dashboard/tenant').set(sara.auth).expect(200)
+    expect(new Date(res.body.nextDue).toISOString().slice(0, 10)).toBe('2027-01-05')
+    expect(await monthsOf(leaseId)).toHaveLength(12)
+  })
+
   test('running it twice does not make duplicates', async () => {
     const leaseId = await signedLease()
     await createMonths(await Lease.findById(leaseId))

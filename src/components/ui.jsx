@@ -90,7 +90,8 @@ export function Field({ label, hint, error, invalid, required, as = 'input', chi
           </button>
         </div>
       ) : (
-        <Comp id={id} type={type} className={cls} aria-invalid={error || invalid ? 'true' : undefined} aria-describedby={describedBy} required={required} {...props}>{children}</Comp>
+        <Comp id={id} type={type} className={cls} aria-invalid={error || invalid ? 'true' : undefined} aria-describedby={describedBy}
+          required={as === 'select' ? undefined : required} aria-required={as === 'select' && required ? 'true' : undefined} {...props}>{children}</Comp>
       )}
       {error && <FieldError id={`${id}-err`}>{error}</FieldError>}
     </div>

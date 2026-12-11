@@ -13,6 +13,7 @@ const { notify } = require('../lib/notify')
 const { ApiError, notFound, badRequest } = require('../lib/errors')
 const clock = require('../lib/clock')
 const { issueReceipt } = require('../lib/receipts')
+const { ensureMonths } = require('../lib/rent')
 
 // Only the two people on the lease; anyone else gets 404
 router.use(requireAuth, requireLeaseParty())
@@ -34,6 +35,7 @@ async function findMonth(req) {
 
 // GET /api/leases/:id/rent — every month, newest first, plus the next payment
 router.get('/', async (req, res) => {
+  await ensureMonths(req.lease)
   const now = clock.now()
   const months = (await RentMonth.find({ leaseId: req.lease._id }))
     .sort((a, b) => b.month.localeCompare(a.month))

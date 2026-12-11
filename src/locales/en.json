@@ -343,7 +343,10 @@
     "inviteFrom": "From {{name}}",
     "payTo": "Pay rent to",
     "copy": "Copy IBAN",
-    "ibanCopied": "IBAN copied."
+    "ibanCopied": "IBAN copied.",
+    "historyEmptyTitle": "No payments yet",
+    "historyEmptyNext": "Your first rent is due on {{date}}. Paid months will show here.",
+    "historyEmptyText": "Paid months will show here."
   },
   "settings": {
     "title": "Settings",
