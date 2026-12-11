@@ -255,6 +255,65 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await page.getByRole('button', { name: 'Sign and agree' }).click()
     await expectText(page, 'You both agreed. The lease ends on 31 July 2027')
   })
+    // Rent, receipts and repairs on the demo's Flat 12 (Sara pays, Khalid confirms; Sara reports, Khalid fixes)
+  const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(100)])
+  const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100)])
+  const today = new Date().toISOString().slice(0, 10)
+  let receiptTitle = ''
+  let requestPath = ''
+  await step('Tenant uploads payment proof', async () => {
+    await relogin('sara@demo.bh', 'tenancy123', '/tenant')
+    await page.goto(APP + '/tenant/lease/pay')
+    await expectText(page, 'Rent for')
+    await page.getByLabel('Payment date').fill(today)
+    await page.locator('input[type=file]').setInputFiles({ name: 'transfer.png', mimeType: 'image/png', buffer: PNG })
+    await page.getByRole('button', { name: 'Submit proof' }).click()
+    await expectText(page, 'Proof submitted')
+  })
+  await step('Landlord sees the proof on the dashboard, confirms it, and a receipt is issued', async () => {
+    await relogin('khalid@demo.bh', 'tenancy123', '/landlord')
+    await page.getByRole('link', { name: 'Payment proof to review: Flat 12' }).click()
+    await page.waitForURL(/\/rent$/)
+    await page.getByRole('button', { name: /^Review/ }).first().click()
+    const dlg = page.getByRole('dialog', { name: /^Review / })
+    await dlg.getByRole('button', { name: 'Confirm' }).click()
+    await dlg.waitFor({ state: 'hidden' })
+    await expectText(page, 'Payment confirmed')
+    await page.goto(page.url().replace(/\/rent$/, '/receipts'))
+    receiptTitle = await page.getByText(/^Receipt #\d{4}$/).first().textContent()
+    if (!receiptTitle) throw new Error('no receipt')
+  })
+  await step('Tenant sees the same receipt', async () => {
+    await relogin('sara@demo.bh', 'tenancy123', '/tenant')
+    await page.goto(APP + '/tenant/lease/receipts')
+    await expectText(page, receiptTitle)
+  })
+  await step('Tenant opens a repair request with a photo', async () => {
+    await page.goto(APP + '/tenant/lease/requests/new')
+    await page.getByLabel('What needs fixing?').fill('Kitchen tap is leaking')
+    await page.locator('input[type=file]').setInputFiles({ name: 'tap.jpg', mimeType: 'image/jpeg', buffer: JPEG })
+    await page.getByRole('button', { name: 'Send request' }).click()
+    await page.waitForURL(/\/tenant\/lease\/requests\/[a-f0-9]{24}$/)
+    requestPath = new URL(page.url()).pathname
+    await expectText(page, 'Kitchen tap is leaking')
+  })
+  await step('Landlord marks the repair as fixed, with a reply', async () => {
+    await relogin('khalid@demo.bh', 'tenancy123', '/landlord')
+    await page.getByRole('link', { name: /New maintenance request/ }).first().click()
+    await page.waitForURL(/\/requests\/[a-f0-9]{24}$/)
+    await page.getByLabel('Status').selectOption('fixed')
+    await page.getByLabel('Reply to tenant').fill('A plumber fixed it on Sunday')
+    await page.getByRole('button', { name: 'Save update' }).click()
+    await expectText(page, 'Update saved')
+  })
+  await step('Tenant sees the repair fixed and the reply', async () => {
+    await relogin('sara@demo.bh', 'tenancy123', '/tenant')
+    await page.goto(APP + requestPath)
+    await expectText(page, 'A plumber fixed it on Sunday')
+    await expectText(page, 'Fixed')
+  })
+  // Back to Noor for the last steps, which use her Flat 21
+  await relogin(email, 'noor-password-1', '/landlord')
   await step('Arabic works on live data (right-to-left)', async () => {
     await page.goto(APP + '/settings')
     // wait until the choice is saved to the account before leaving the page

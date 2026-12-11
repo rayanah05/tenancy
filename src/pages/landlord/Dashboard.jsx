@@ -86,8 +86,8 @@ function LandlordHomeLive() {
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div>
-            <Greeting name={user.first}>
-              <b className="font-semibold text-ink">{t('common.bhd', { amount: month.collected })}</b> {t('landlord.collected')}
+                        <Greeting name={user.first}>
+              <b className="font-semibold text-ink">{t('common.bhd', { amount: month.collected })}</b> {t('landlord.collected')}{t('common.sep')}{t('landlord.activeLeasesValue', { count: sum.activeLeases })}
             </Greeting>
             <section aria-labelledby="wallet">
               <h2 id="wallet" className="sr-only">{t('landlord.myProperties')}</h2>
