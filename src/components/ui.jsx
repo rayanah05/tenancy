@@ -100,7 +100,7 @@ export function FieldError({ id, children }) {
   return <p id={id} className="mt-1 flex items-start gap-1 text-sm font-medium text-bad-fg"><Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />{children}</p>
 }
 
-export function FileField({ label, error, required, file, onChange, accept = 'image/*' }) {
+export function FileField({ label, error, required, file, onChange, accept = 'image/*', cta, hint }) {
   const id = useId()
   const { t } = useTranslation()
   return (
@@ -108,10 +108,11 @@ export function FileField({ label, error, required, file, onChange, accept = 'im
       <span className="text-sm font-semibold" id={`${id}-l`}>{label}{!required && <span className="font-normal text-ink-muted"> ({t('common.optional')})</span>}</span>
       <label htmlFor={id} className={`mt-1.5 flex min-h-[96px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed bg-white p-4 text-center text-sm ${error ? 'border-bad-fg' : 'border-ink-field hover:border-brand-600'}`}>
         <Icon name="upload" className="h-6 w-6 text-brand-600" />
-        <span className="font-semibold text-brand-700">{file ? t('common.chosen', { name: file }) : t('common.addPhoto')}</span>
-        <span className="text-xs text-ink-muted">{t('common.photoTypes')}</span>
+        {/* cta and hint let a page say what it accepts; the default is a photo */}
+        <span className="font-semibold text-brand-700">{file ? t('common.chosen', { name: file }) : cta || t('common.addPhoto')}</span>
+        <span className="text-xs text-ink-muted">{hint || t('common.photoTypes')}</span>
       </label>
-            {/* onChange(name, file): the name for the screen, the file itself for uploading */}
+      {/* onChange(name, file): the name for the screen, the file itself for uploading */}
       <input id={id} type="file" accept={accept} className="sr-only" aria-labelledby={`${id}-l`}
         aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-err` : undefined}
         onChange={(e) => onChange(e.target.files?.[0]?.name || '', e.target.files?.[0] || null)} />

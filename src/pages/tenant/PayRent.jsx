@@ -88,7 +88,8 @@ export default function PayRent() {
           <Field label={t('tenant.paymentDate')} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} error={errors.date} />
           <Field label={t('tenant.reference')} value={form.ref} maxLength={40} onChange={(e) => setForm({ ...form, ref: e.target.value })} placeholder="TRX12345" error={errors.ref} />
         </div>
-        <FileField label={t('tenant.uploadProof')} required file={form.file} accept="image/png,image/jpeg,application/pdf"
+                <FileField label={t('tenant.uploadProof')} required file={form.file} accept="image/png,image/jpeg,application/pdf"
+          cta={t('common.addFile')} hint={t('common.proofTypes')}
           onChange={(name, blob) => setForm({ ...form, file: name, blob })} error={errors.file} />
         <button type="submit" disabled={sending} className="flex min-h-[60px] w-full items-center gap-3 rounded-full bg-brand-50 p-1.5 text-base font-bold text-brand-700 hover:bg-brand-100 disabled:opacity-60">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-600 text-white"><Icon name="chevron" flip className="h-5 w-5" /></span>

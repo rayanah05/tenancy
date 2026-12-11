@@ -41,6 +41,8 @@
     "review": "Review",
     "addPhoto": "Add a photo",
     "photoTypes": "JPG or PNG, up to 5 MB",
+        "proofTypes": "JPG, PNG or PDF, up to 5 MB",
+    "addFile": "Add a photo or PDF",
     "chosen": "Selected: {{name}}",
     "demoNote": "This is a front-end prototype. Data is sample data and nothing is saved.",
     "loading": "Loading…",
