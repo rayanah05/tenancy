@@ -45,6 +45,7 @@ function ThisMonth({ month }) {
 }
 
 // Key wallet: properties are stacked key tags. The one that needs you sits in front, open.
+// Left: greeting, wallet and the quick numbers. Right: this month's rent, what needs you, leases ending soon.
 function LandlordHomeLive() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
@@ -85,15 +86,23 @@ function LandlordHomeLive() {
         </>
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <div>
-                        <Greeting name={user.first}>
-              <b className="font-semibold text-ink">{t('common.bhd', { amount: month.collected })}</b> {t('landlord.collected')}{t('common.sep')}{t('landlord.activeLeasesValue', { count: sum.activeLeases })}
-            </Greeting>
-            <section aria-labelledby="wallet">
-              <h2 id="wallet" className="sr-only">{t('landlord.myProperties')}</h2>
-              <WalletFan properties={[...back, front]} label={t('landlord.myProperties')} />
-              {proof && <ButtonLink to={proof.link} full className="mt-4">{t('landlord.proofToReview')}: {proof.property}</ButtonLink>}
-            </section>
+          <div className="space-y-5">
+            <div>
+              <Greeting name={user.first}>
+                <b className="font-semibold text-ink">{t('common.bhd', { amount: month.collected })}</b> {t('landlord.collected')}{t('common.sep')}{t('landlord.activeLeasesValue', { count: sum.activeLeases })}
+              </Greeting>
+              <section aria-labelledby="wallet">
+                <h2 id="wallet" className="sr-only">{t('landlord.myProperties')}</h2>
+                <WalletFan properties={[...back, front]} label={t('landlord.myProperties')} />
+                {proof && <ButtonLink to={proof.link} full className="mt-4">{t('landlord.proofToReview')}: {proof.property}</ButtonLink>}
+              </section>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {stats.map(([label, n, warn]) => (
+                <div key={label} className="card"><p className="muted">{label}</p><p className={`mt-1 text-2xl font-bold ${warn && n > 0 ? 'text-bad-fg' : ''}`}>{n}</p></div>
+              ))}
+            </div>
+            <ButtonLink to="/landlord/properties" variant="secondary" full><Icon name="building" className="h-4 w-4" />{t('landlord.myProperties')}</ButtonLink>
           </div>
           <div className="space-y-6">
             <ThisMonth month={month} />
@@ -124,12 +133,6 @@ function LandlordHomeLive() {
                 ))}</List>
               </section>
             )}
-            <div className="grid grid-cols-2 gap-3">
-              {stats.map(([label, n, warn]) => (
-                <div key={label} className="card"><p className="muted">{label}</p><p className={`mt-1 text-2xl font-bold ${warn && n > 0 ? 'text-bad-fg' : ''}`}>{n}</p></div>
-              ))}
-            </div>
-            <ButtonLink to="/landlord/properties" variant="secondary" full><Icon name="building" className="h-4 w-4" />{t('landlord.myProperties')}</ButtonLink>
           </div>
         </div>
       )}
