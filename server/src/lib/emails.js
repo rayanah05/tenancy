@@ -42,4 +42,4 @@ const reset = (user, token) => {
   return { subject: 'Reset your Tenancy password', text: `Hi ${user.name},\n\nOpen this link to choose a new password:\n${link}\n\nThe link works for 30 minutes. If you didn't ask for this, ignore this email.`, html: html(parts) }
 }
 
-module.exports = { verify, reset }
+module.exports = { verify, reset, html, appUrl }
