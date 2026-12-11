@@ -41,7 +41,7 @@
     "review": "Review",
     "addPhoto": "Add a photo",
     "photoTypes": "JPG or PNG, up to 5 MB",
-        "proofTypes": "JPG, PNG or PDF, up to 5 MB",
+    "proofTypes": "JPG, PNG or PDF, up to 5 MB",
     "addFile": "Add a photo or PDF",
     "chosen": "Selected: {{name}}",
     "demoNote": "This is a front-end prototype. Data is sample data and nothing is saved.",
@@ -237,7 +237,7 @@
     "reference": "Reference",
     "paidOnLabel": "Paid on",
     "reasonIfReject": "Reason, only if you reject",
-        "viewProof": "View proof",
+    "viewProof": "View proof",
     "state": {
       "paid": "Paid",
       "review": "Waiting review",
@@ -267,7 +267,7 @@
     "from": "Paid by",
     "to": "Received by",
     "issuedOn": "Issued on",
-        "docTitle": "Rent receipt",
+    "docTitle": "Rent receipt",
     "number": "Receipt number",
     "paidStamp": "Paid",
     "confirmedOn": "Confirmed electronically on {{date}}",
@@ -300,7 +300,7 @@
     "sent": "Request sent. Your landlord has been notified.",
     "landlordReply": "Landlord's reply",
     "noReply": "No reply yet.",
-        "empty": "No repair requests yet.",
+    "empty": "No repair requests yet.",
     "errUpdate": "Change the status or write a reply.",
     "progress": "Progress",
     "statusHelp": "Submitted → Accepted → In progress → Fixed. The tenant is notified at each step."
@@ -643,7 +643,7 @@
   },
   "place": {
     "day": "Day {{day}}",
-        "nextDue": "Next rent",
+    "nextDue": "Next rent",
     "nothingDue": "Nothing due",
     "due": "Due",
     "home": "Home",
@@ -675,7 +675,7 @@
     "signed": "Signed on",
     "open": "Open the contract check page"
   },
-    "home": {
+  "home": {
     "thisMonth": "Rent this month",
     "collectedOf": "{{collected}} of {{expected}} collected",
     "noRent": "No rent is due this month.",
@@ -734,11 +734,6 @@
   "about": {
     "title": "About Tenancy",
     "brief": "Tenancy is a web app for renting homes in Bahrain. Landlords and tenants share one clear record: the signed contract, every rent payment and receipt, and every repair request. No more lost WhatsApp screenshots or guessing what was paid.",
-    "version": "Version",
-    "versionValue": "1.0 (December 2026)",
-    "course": "Course",
-    "team": "Team",
-    "instructor": "Instructor",
     "how": "How it works",
     "s1": "Add your property",
     "s1d": "The landlord adds the flat or villa once.",
@@ -749,9 +744,7 @@
     "s4": "Report repairs",
     "s4d": "Problems are logged with a photo and followed until they are fixed.",
     "tagline": "One honest record between landlord and tenant.",
-    "versionDate": "December 2026",
-    "madeBy": "Made by",
-    "details": "Project details"
+    "place": "BAHRAIN"
   },
   "pocket": {
     "title": "{{name}}'s key wallet",

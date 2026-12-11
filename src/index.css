@@ -119,3 +119,25 @@ input::-ms-clear { display: none; }
   body.printing .print-only * { visibility: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.printing .receipt-doc { break-inside: avoid; margin-bottom: 24px; }
 }
+
+/* About page and landing page: the logo on a hanging key tag */
+  /* About: the key tag drops in and sways; its two keys swing in and meet under the ring */
+  .about-tag { transform-origin: 50% -40px; animation: tag-drop 1.1s cubic-bezier(.3,1.4,.5,1) both, tag-sway 5s ease-in-out 1.1s infinite; }
+  .about-keys rect { transform-box: view-box; }
+  .about-keys .key-l { transform-origin: 24px 20px; animation: key-left 1.4s cubic-bezier(.2,1.3,.4,1) 1s both; }
+  .about-keys .key-r { transform-origin: 40px 20px; animation: key-right 1.4s cubic-bezier(.2,1.3,.4,1) 1.15s both; }
+  .about-keys circle { stroke-dasharray: 44; animation: key-ring 0.8s ease 0.8s both; }
+
+@keyframes tag-drop { 0% { transform: translateY(-120px) rotate(-14deg); opacity: 0; } 60% { transform: translateY(0) rotate(6deg); opacity: 1; } 100% { transform: rotate(-3deg); } }
+@keyframes tag-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes key-left { 0% { transform: translate(-70px, 0) rotate(-60deg); opacity: 0; } 70% { transform: rotate(2deg); opacity: .55; } 100% { transform: rotate(-12deg); opacity: .55; } }
+@keyframes key-right { 0% { transform: translate(70px, 0) rotate(60deg); opacity: 0; } 70% { transform: rotate(-2deg); } 100% { transform: rotate(12deg); opacity: 1; } }
+@keyframes key-ring { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
+
+/* People who ask for less motion get the finished logo, standing still */
+@media (prefers-reduced-motion: reduce) {
+  .about-tag, .about-keys .key-l, .about-keys .key-r, .about-keys circle { animation: none; }
+  .about-tag { transform: rotate(-3deg); }
+  .about-keys .key-l { transform: rotate(-12deg); opacity: .55; }
+  .about-keys .key-r { transform: rotate(12deg); }
+}
