@@ -19,6 +19,8 @@ export function nextDue(lease, now = new Date()) {
   return d
 }
 
+const loc = (lang) => (lang === 'ar' ? 'ar-BH' : 'en-GB')
 // Some browsers write September as "Sept"; the rest of the app uses "Sep"
-export const fmtDate = (d, lang = 'en') => new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-BH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(/\bSept\b/, 'Sep')
-export const fmtPeriod = (a, b) => [a, b].map((d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })).join(' – ')
+const tidy = (s) => s.replace(/\bSept\b/, 'Sep')
+export const fmtDate = (d, lang = 'en') => tidy(new Date(d).toLocaleDateString(loc(lang), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }))
+export const fmtPeriod = (a, b, lang = 'en') => [a, b].map((d) => tidy(new Date(d).toLocaleDateString(loc(lang), { month: 'short', year: 'numeric', timeZone: 'UTC' }))).join(' – ')

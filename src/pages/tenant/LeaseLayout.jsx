@@ -20,7 +20,7 @@ export default function LeaseLayout() {
   if (apiEnabled && !data.active) return <Navigate to="/tenant" replace />
   const a = data?.active
   const l = a
-    ? { id: a.id, property: a.property.name, area: a.property.address, landlord: a.landlordName, landlordPhone: a.landlordPhone, bank: a.landlordBank, rent: a.rent, dueDay: a.dueDay, period: fmtPeriod(a.start, a.end), hasContract: Boolean(a.contract) }
+    ? { id: a.id, property: a.property.name, area: a.property.address, landlord: a.landlordName, landlordPhone: a.landlordPhone, bank: a.landlordBank, rent: a.rent, dueDay: a.dueDay, period: fmtPeriod(a.start, a.end, i18n.language), hasContract: Boolean(a.contract) }
     : { ...sample, period: 'Jan – Dec 2026' }
   // Live: the real next due date, or "Nothing due"; a dash while it loads. Prototype: the sample date.
   const next = !apiEnabled ? sample.nextDue

@@ -10,10 +10,10 @@ export function PhotoPlaceholder({ label, className = 'h-48' }) {
     </div>
   )
 }
-const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+const fmt = (d, lang) => new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-BH' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 export default function PropertyOverview() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { property: p, base } = useOutletContext()
   return (
     <div className="max-w-2xl">
@@ -22,7 +22,7 @@ export default function PropertyOverview() {
           <dl className="divide-y divide-ink-line text-sm">
             {(p.rent == null ? [[t('property.tenant'), t('landlord.noTenant')], [t('landlord.address'), p.address || p.area]]
               : [[t('property.tenant'), p.tenant || p.tenantEmail], [t('property.monthlyRent'), t('common.bhd', { amount: p.rent })],
-                [t('property.rentDue'), t('property.dueDay', { day: p.dueDay })], [t('property.leasePeriod'), `${fmt(p.start)} – ${fmt(p.end)}`]]).map(([k, v]) => (
+                [t('property.rentDue'), t('property.dueDay', { day: p.dueDay })], [t('property.leasePeriod'), `${fmt(p.start, i18n.language)} – ${fmt(p.end, i18n.language)}`]]).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>

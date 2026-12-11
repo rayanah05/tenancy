@@ -9,12 +9,12 @@ import { apiEnabled } from '../../lib/api'
 import { createLease, listLeases, resendInvite, withdrawInvite } from '../../lib/landlord'
 import { useLoad } from '../../lib/useLoad'
 
-const period = (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const period = (d, lang) => new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-BH' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 const EMPTY = { email: '', phone: '', start: '', end: '', rent: '', due: '1', kind: 'standard', terms: '', file: null, agree: false }
 
 export default function PropertyLeases() {
   const [ask, setAsk] = useState(null) // invite waiting for a yes/no before it is withdrawn
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useApp()
   const { property: p, reload: reloadProperty } = useOutletContext()
   const leases = useLoad(() => listLeases(p.id), [p.id])
@@ -159,7 +159,7 @@ export default function PropertyLeases() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{l.tenantName || l.tenantEmail}</p>
-                      <p className="text-sm text-ink-muted">{period(l.start)} – {period(l.end)}{t('common.sep')}{t('common.bhd', { amount: l.rent })}</p>
+                      <p className="text-sm text-ink-muted">{period(l.start, i18n.language)} – {period(l.end, i18n.language)}{t('common.sep')}{t('common.bhd', { amount: l.rent })}</p>
                     </div>
                     <StatusBadge status={l.status === 'pending' ? 'inviteSent' : l.status} />
                   </div>
