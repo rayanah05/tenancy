@@ -27,6 +27,9 @@ const LOG = process.argv[3]
 const results = []
 const step = async (name, fn) => {
   try { await fn(); results.push(['PASS', name]) } catch (e) { results.push(['FAIL', name + ' — ' + e.message.split('\n')[0]]); if (process.env.SHOTS) await globalThis.__page?.screenshot({ path: process.env.SHOTS + '/' + results.length + '.png', fullPage: true }).catch(() => {}) }
+  // show progress while it runs, so a slow step is visible
+  const [s, n] = results.at(-1)
+  process.stderr.write(`  ${results.length}. ${s} ${n}\n`)
 }
 const lastLink = (kind) => {
   const all = [...fs.readFileSync(LOG, 'utf8').matchAll(new RegExp(`(${kind}\\?token=[a-f0-9]{64})`, 'g'))]
@@ -35,9 +38,16 @@ const lastLink = (kind) => {
 const expectText = async (page, text) => page.getByText(text, { exact: false }).first().waitFor({ timeout: 8000 })
 
 ;(async () => {
+  // Check that the website and the API are both running before starting
+  if (!LOG || !fs.existsSync(LOG)) { console.error('Give the server log file as the second argument, for example: node tests/api-flows.cjs http://localhost:5173 demo.log'); process.exit(2) }
+  for (const [what, url] of [['website (npm run dev:live)', APP], ['API (npm run demo)', 'http://localhost:4000/health']]) {
+    try { const r = await fetch(url, { signal: AbortSignal.timeout(10000) }); if (r.status >= 500) throw new Error('status ' + r.status) } catch (e) { console.error(`The ${what} is not answering at ${url}: ${e.message}`); process.exit(2) }
+  }
+  process.stderr.write('Website and API are up. Running the checks...\n')
   const browser = await chromium.launch()
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const page = await ctx.newPage()
+  page.setDefaultTimeout(15000)
   globalThis.__page = page
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -313,7 +323,7 @@ const expectText = async (page, text) => page.getByText(text, { exact: false }).
     await expectText(page, 'Fixed')
   })
   // Back to Noor for the last steps, which use her Flat 21
-  await relogin(email, 'noor-password-1', '/landlord')
+  await relogin(email, 'noor-password-1', '/landlord').catch((e) => { results.push(['FAIL', 'Log back in as the new landlord — ' + e.message.split('\n')[0]]); process.stderr.write(`  ${results.length}. FAIL Log back in as the new landlord\n`) })
   await step('Arabic works on live data (right-to-left)', async () => {
     await page.goto(APP + '/settings')
     // wait until the choice is saved to the account before leaving the page

@@ -2,6 +2,10 @@
 // without a database. Emails (verification, invites, password reset) are printed in this window.
 process.env.NODE_ENV ||= 'development'
 process.env.TENANCY_MEMORY_DB = '1'
+// Never send real email from the demo, even if server/.env has a Brevo key or SMTP settings:
+// empty values here win over .env, so every email is printed instead
+process.env.BREVO_API_KEY = ''
+process.env.SMTP_HOST = ''
 const bcrypt = require('bcryptjs')
 const { useMemoryModels } = require('./lib/memoryDb')
 
