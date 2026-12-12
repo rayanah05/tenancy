@@ -1,89 +1,136 @@
 # Tenancy
 
-Rent tracking and maintenance requests for landlords and tenants in Bahrain.
-COSC 484/484L Web Engineering, Fall 2026.
+Tenancy is a bilingual (English and Arabic) web app that gives landlords and tenants in Bahrain one shared record of a lease: the signed contract, every rent payment and receipt, and every repair request.
 
-**Team:** Rayana Juman (A01372) · Shahd Alharbi (A00353)
+- Live app: https://tenancy-ochre.vercel.app
+- Repository: https://github.com/rayanah05/tenancy
+- Course: COSC 484/484L Web Engineering, Fall 2026, American University of Bahrain
+- Team: Rayana Juman (A01372) and Shahd Alharbi (A00353)
 
-## Status (final milestone, in progress)
+## What is in this folder
 
-| Part | Owner | State |
-|---|---|---|
-| API setup, accounts, login, email verification, password reset, profile (FR-01 to FR-06) | Rayana | Working, tested |
-| Properties, leases, invites, home screens (FR-07 to FR-11) | Rayana | Working, tested |
-| Lease contract signed by both sides (standard or uploaded PDF), no duplicate properties or invites | Rayana | Working, tested |
-| Ending a lease early: request, talk (call / WhatsApp), agree or suggest a date, notice if no agreement | Rayana | Working, tested |
-| WhatsApp buttons (send invite, message the other side) | Rayana | Working, tested |
-| Rent months, proof upload and review, receipts (FR-12 to FR-16) | Shahd | Screens only (sample data) |
-| Maintenance requests, notifications (FR-17 to FR-20) | Shahd | Screens only (sample data) |
-| MongoDB Atlas, deployment | Rayana | Next |
+```
+src/            React website (pages, components, English and Arabic text in locales/)
+server/         Express API
+  src/models/   Mongoose models: the database schema (users, properties, leases, rent months,
+                receipts, repair requests, notifications, files, receipt counter)
+  src/routes/   API routes
+  src/demo.js   API with sample data in memory, no database needed
+  tests/        Jest and supertest tests for the API (126 tests)
+tests/          Browser checks with Playwright (prototype flows, live flows, axe accessibility audit)
+public/         Favicon and robots.txt
+```
 
-## Run the live version (front end + API)
+## 1. Install
 
-Needs Node.js 20 or newer. Use two terminals.
+You need Node.js 20 or newer. On Windows PowerShell, type `npm.cmd` instead of `npm` if `npm` gives an error.
 
 ```bash
-# Terminal 1: the API with sample accounts and in-memory data (no database needed)
+npm install            # in the main folder (website)
 cd server
-npm install
-npm run demo          # http://localhost:4000, prints emails (verify / invite / reset links) here
+npm install            # the API
+```
+
+## 2. Run it quickly with sample data (no database)
+
+Use two terminals.
+
+```bash
+# Terminal 1: the API with sample accounts, data kept in memory
+cd server
+npm run demo           # http://localhost:4000
 
 # Terminal 2: the website, connected to that API
-npm install
-npm run dev:live      # http://localhost:5173
+npm run dev:live       # http://localhost:5173
 ```
 
-Sample accounts (password `tenancy123`): `khalid@demo.bh` (landlord), `sara@demo.bh` (tenant), `mona@demo.bh` (has an invite).
-In-memory data resets when the API stops. With MongoDB, copy `server/.env.example` to `server/.env`, fill it in and run `npm start` instead.
+Log in as `khalid@demo.bh` (landlord), `sara@demo.bh` (tenant) or `mona@demo.bh` (has an invite). The password for all three is `tenancy123`.
 
-API tests: `cd server && npm test`. End-to-end test of the live version: `npm run test:live` (both servers running).
+The demo prints every email (verification, invites, password reset) in its terminal instead of sending it, so you can open the links from there. The data resets when the API stops.
 
-## What's here
+`npm run dev` on its own starts the website on sample data only, without the API (this is how the prototype ran).
 
-The main pages from the Figma prototype, built in React. `npm run dev` runs them on sample data; `npm run dev:live` runs them against the API:
+## 3. Configure and set up the database
 
-| Area | Pages |
-|---|---|
-| Public & account | Landing, Log in (with error state), Register, Verify email, Forgot password, Welcome |
-| Landlord mode | Dashboard, Properties, Add property, Property details with tabs: Overview, Leases & invites, Rent (confirm / reject with reason), Receipts, Maintenance requests, Request details |
-| Tenant mode | Dashboard, Accept invite, My lease with tabs: Overview, Pay rent, Proof submitted, History, Receipts, Requests, New request, Request status |
-| Shared | Settings, Profile, Notifications, 404 |
+1. Create a free cluster on MongoDB Atlas, add a database user, and allow your IP address under Network Access.
+2. In the `server` folder, copy `.env.example` to `.env`.
+3. Fill in `.env`:
 
-One account can be both landlord and tenant; the Landlord | Tenant switch changes mode.
-Every page works in English and Arabic (right to left).
+| Setting | What to put |
+| --- | --- |
+| `MONGODB_URI` | The Atlas connection string (Atlas, Connect, Drivers), ending in `/tenancy` |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Two long random strings, different from each other (for example from `openssl rand -hex 32`) |
+| `CLIENT_ORIGIN`, `APP_URL` | `http://localhost:5173` locally |
+| `BREVO_API_KEY` | Optional. A Brevo API key to send real emails. Leave it empty and emails are printed in the server log |
+| `SMTP_*` | Optional, instead of Brevo. Leave empty locally |
+| `MAIL_FROM` | The sender shown on emails |
 
-## Stack
+You don't need to run any database script. Mongoose creates the collections and indexes the first time the API uses them, and the schema lives in `server/src/models`.
 
-React 18 + Vite · React Router 6 · Tailwind CSS 3 (logical `ms-`/`me-`/`start-` utilities for RTL) · i18next + react-i18next
-
-## Run it
+Then start the API with the real database and the website:
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production build in dist/
+cd server
+npm start              # API on http://localhost:4000, using MongoDB
+# second terminal, main folder:
+npm run dev:live       # website on http://localhost:5173
 ```
 
-Demo log in: any email with the password `tenancy123` (any other password shows the error state).
+Register a new account; the verification link appears in the API terminal (or in your inbox if Brevo is set).
 
-## Tests
+Never commit `.env`. It is listed in `.gitignore`, and only `.env.example` (with empty values) is in the repository.
 
-Automated checks used for the report (need a running preview and Playwright):
+## 4. Run the tests
+
+**API tests (126 tests in 10 files, no database or internet needed):**
 
 ```bash
-npm run build && npx vite preview --port 4173 &
-npm i -D playwright && npx playwright install chromium
-npm run test:a11y    # axe WCAG 2.1 AA on 30 routes × EN/AR × mobile/desktop
-npm run test:flows   # 38 end-to-end checks of the main user flows
+cd server
+npm test
+npm test -- --coverage --coverageReporters=text-summary   # with the coverage summary
 ```
 
-## Structure
+**Browser checks.** Install Playwright once from the main folder:
 
+```bash
+npm install --no-save playwright
+npx playwright install chromium
 ```
-src/
-  components/   Layout (header, sidebar, bottom tabs, role switch), ui (buttons, fields, dialog, tabs…)
-  pages/        public/, landlord/, tenant/, shared/
-  locales/      en.json, ar.json
-  data/mock.js  sample data (replaced by the API in the next milestone)
-tests/          axe accessibility audit and end-to-end flow checks
-```
+
+- Prototype flows (44 checks) and the accessibility audit (axe, 36 pages in both languages at phone and desktop width) run against a production build on port 4173:
+
+  ```bash
+  npm run build
+  npx vite preview --port 4173      # leave running, then in another terminal:
+  npm run test:flows
+  npm run test:a11y
+  ```
+
+- Live flows (35 checks against the real API). The test reads the demo's printed emails, so save the demo output to `demo.log` in the main folder:
+
+  ```bash
+  # Terminal 1 (server folder), macOS or Linux:
+  npm run demo > ../demo.log 2>&1
+  # Terminal 1 (server folder), Windows PowerShell:
+  C:\Windows\System32\cmd.exe /c "npm run demo > ..\demo.log 2>&1"
+
+  # Terminal 2 (main folder):
+  npm run dev:live
+
+  # Terminal 3 (main folder):
+  npm run test:live
+  ```
+
+## 5. Deployment
+
+Every push to `main` redeploys both parts:
+
+- The website on Vercel. `vercel.json` forwards every `/api` request to the API, so the browser sees one address and the login cookie works.
+- The API on Render, with the same settings as `.env` added as environment variables on Render.
+- The database on MongoDB Atlas.
+
+## 6. Maintenance notes
+
+- All interface text is in `src/locales/en.json` and `src/locales/ar.json`. Add a word to both files.
+- Run `npm test` in `server` before every push.
+- After a deploy, open the live app and check that logging in still works; if Render shows old code, use Manual deploy with "Clear build cache".

@@ -11,7 +11,7 @@
     "test:a11y": "node tests/audit.cjs tests/axe-results.json",
     "test:flows": "node tests/flows.cjs",
     "dev:live": "vite --mode live",
-    "test:live": "node tests/api-flows.cjs http://localhost:5173"
+    "test:live": "node tests/api-flows.cjs http://localhost:5173 demo.log"
   },
   "dependencies": {
     "i18next": "^23.16.8",
